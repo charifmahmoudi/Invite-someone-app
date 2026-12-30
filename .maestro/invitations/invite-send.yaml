@@ -20,31 +20,46 @@ name: US-05 recommended invitees and personal note
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
 - scrollUntilVisible:
-    element: Low-stakes game night
+    element: 'Low-stakes game night(, .*)?'
     direction: DOWN
-- tapOn: Low-stakes game night
+- tapOn: 'Low-stakes game night(, .*)?'
 - scrollUntilVisible:
     element: Invite more people
     direction: DOWN
 - tapOn: Invite more people
-- assertVisible: Who might enjoy this?
-- assertVisible:
-    id: profile-card-profile-sofia
+- assertVisible: 'Who might enjoy this[?]'
+- scrollUntilVisible:
+    element: "View Jonas Weber's profile"
+    direction: DOWN
+- assertVisible: "View Jonas Weber's profile"
 - takeScreenshot: evidence/US-05/01-eligible-invitees
+- tapOn: "View Jonas Weber's profile"
+- scrollUntilVisible:
+    element:
+      id: invite-personal-note
+    direction: DOWN
 - tapOn:
-    id: profile-card-profile-sofia
+    id: invite-personal-note
+- inputText: Join us for a friendly game
+- hideKeyboard
+- assertVisible: Join us for a friendly game
+- takeScreenshot: evidence/US-05/02-invitation-note
 - scrollUntilVisible:
     element:
       id: invite-send-submit
     direction: DOWN
-- assertVisible: Add a personal note
+- assertVisible: Send 1 invitation
 - tapOn:
     id: invite-send-submit
 - assertVisible: Invitations sent

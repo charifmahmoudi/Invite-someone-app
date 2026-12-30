@@ -20,11 +20,15 @@ name: US-12 approximate people map and privacy disclosure
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
 - tapOn:
     id: tab-people
@@ -34,9 +38,12 @@ name: US-12 approximate people map and privacy disclosure
     timeout: 30000
 - tapOn: Map
 - assertVisible: Approximate map of matching people
+- scrollUntilVisible:
+    element: Pins represent broad neighbourhood areas—not exact locations.
+    direction: DOWN
 - assertVisible: Pins represent broad neighbourhood areas—not exact locations.
 - takeScreenshot: evidence/US-12/01-approximate-map
-- tapOn: Open Jonas's profile near Prenzlauer Berg
+- tapOn: Open Jonas Weber's profile near Prenzlauer Berg
 - assertVisible:
     id: person-profile-summary
 - takeScreenshot: evidence/US-12/02-map-profile

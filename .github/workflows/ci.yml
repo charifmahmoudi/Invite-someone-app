@@ -40,6 +40,9 @@ jobs:
       - name: Test user stories
         run: npm run test:ci
 
+      - name: Check Android evidence runners without a device
+        run: bash scripts/test-android-runners.sh
+
       - name: Validate MVP story traceability
         run: npm run validate:mvp
 

@@ -1,51 +1,45 @@
 # Android E2E troubleshooting and instrumentation
 
 _Owner: MVP delivery workflow_  
-_Primary workflow: `Android E2E`_  
-_Last updated: 2026-09-09_
+_Last updated: 2026-12-30_
 
-This runbook documents the Android emulator evidence path and the failure modes found while making it repeatable. It is intended for maintainers diagnosing a red or cancelled [Android E2E workflow](../.github/workflows/e2e-android.yml), not as a replacement for the story acceptance criteria.
+## What the workflows prove
 
-## What the workflow proves
+Both workflows build a release APK with a bundled JavaScript application, then run against an isolated Invite API and replica set. Neither uses real member data. Each emulator is disposable.
 
-The workflow starts a disposable MongoDB replica set and isolated Invite API, resets deterministic fixtures, builds a release APK, boots a Pixel 6/API 35 emulator, and runs every Maestro flow. Screenshots are uploaded only as artifacts; they become MVP evidence only when the complete workflow passes and a reviewer confirms that each image matches the preceding assertion.
+| Workflow | Coverage | Review candidate |
+| --- | --- | --- |
+| [Android Native Evidence](../.github/workflows/android-native-evidence.yml) | One AndroidJUnitRunner/UI Automator test: a returning fixture member reaches Plans. | `android-native-evidence-us01-*` |
+| [Android E2E](../.github/workflows/e2e-android.yml) | Fourteen isolated Maestro flows across 13 stories, with at most two jobs in parallel. | `android-evidence-<case>-*` |
 
-The emulator uses:
+The native pilot tests the existing Android build, not a replacement UI. Internal sign-in does **not** prove Firebase onboarding, email verification or account linking. The returning-member image is supplemental, not a substitute for the required [story checkpoints](story-evidence.json).
+
+Both workflows use:
 
 | Concern | Configuration |
 | --- | --- |
-| Android target | API 35, x86_64, Pixel 6 |
+| Android target | API 34, x86_64, Pixel 6 |
 | API from host | `http://127.0.0.1:4000` |
 | API from APK | `http://127.0.0.1:4000`, through `adb reverse tcp:4000 tcp:4000` |
-| Database | disposable MongoDB 8 replica set, `invite_android_e2e` |
+| Database | disposable MongoDB 8 replica set, `invite_android_e2e` or `invite_android_native_e2e` |
 | Auth mode | internal compatibility auth, deterministic demo credentials |
 | Fixture guard | `E2E_FIXTURES_ENABLED=true` plus the dedicated fixture token |
 
 The API URL must remain consistent with the reverse tunnel. If the APK is built with `10.0.2.2` while the job relies on `adb reverse`, the app can render successfully while login and data requests fail.
 
-## Instrumentation conventions
+## Diagnose a failing run
 
-The workflow and flow runner intentionally provide these diagnostics:
+1. Open the failed job on the exact commit. If dependencies, prebuild or Gradle failed, inspect that step first. The native build stages a paired app and test APK. While the two-day APK artifact is available, **Re-run failed jobs** can retry a failed device job without compiling again. If expired, re-run the full workflow.
+2. Check for a writable MongoDB primary, a successful authenticated readiness probe and a fixture reset with nonzero member and activity counts. A failing reset must stop the test. The app and API must use the same loopback port.
+3. For native failures, open `android-native-diagnostics-*`. The [host runner](../e2e/android-native/run-us01.sh) identifies the phase. Start with `instrumentation.txt`, then the filtered `logcat.txt`, API log and, if the device was reachable, `failure.png` and `window.xml`. Early build or boot failures may have only Actions logs.
+4. For Maestro, inspect the first failed command in `android-diagnostics-<case>-*`. Each attempt gets a fresh output directory. Only an explicit framebuffer error can trigger one retry. Check the service logs artifact for backend failures. If many flows fail before Plans, debug sign-in first. If only one fails, compare its selector, scroll position and fixture eligibility with the actual screen.
+5. Check the **entire** run before review. Passing captures are retained for 30 days, diagnostics for 14. Do not publish diagnostic images, hierarchy dumps or API logs in the manual. A failed or cancelled run is never acceptance evidence.
 
-- `Run Maestro flow: <path>` identifies the exact flow being executed.
-- Maestro’s assertion output identifies the first missing screen or selector.
-- `~/.maestro/tests` preserves Maestro’s per-flow logs and screenshots.
-- `evidence/US-XX` preserves story-specific screenshots.
-- `/tmp/invite-e2e-api.log` is uploaded when the job fails.
-- MongoDB container logs are uploaded when the job fails.
-- The flow runner continues through all flows, records failures, and exits non-zero at the end so one failure does not hide later failures.
+### Native verdict and capture
 
-Do not mark a story verified from an artifact produced by a failed or cancelled workflow. Failed-run screenshots are diagnostic material only.
+The host installs both APKs, clears the target **before** instrumentation starts, then runs the named US-01 method. Clearing the target inside the test can terminate the runner. A zero ADB exit code alone is insufficient: the runner checks the class, method, successful status and final instrumentation result. A skip, failed assertion or crash fails the job.
 
-## Triage order
-
-1. Check the workflow job step. If `Install dependencies`, `Generate Android project`, or `Build E2E APK` failed, troubleshoot the repository tree, lockfile, or native build before inspecting Maestro.
-2. Check whether `Run emulator smoke flow` started. If it did not, inspect the preceding step and the uploaded API/MongoDB logs.
-3. Find the first `Running Maestro flow` line and the first `[Failed]` or assertion error after it. Later failures may be cascading authentication failures.
-4. If many flows fail to reach `Plans`, `People`, or `Invites`, inspect the sign-in boundary first: API reachability, credentials, SecureStore session, and the post-login data load.
-5. If only one flow fails, inspect its selector, fixture assumptions, and whether it mutates state needed by later flows.
-6. Confirm the flow order is sequential. Flows sharing the same app ID must not run concurrently because each uses `clearState: true` and the same deterministic account.
-7. Review the artifact only after the run finishes. Visual review is a release gate, not a debugging substitute for assertions.
+[Us01SignInTest](../e2e/android-native/Us01SignInTest.java) checks the Plans heading and Alex's greeting before taking a screenshot. It decodes the image and checks dimensions and content away from the system bars. The host pulls the file before emulator shutdown and compares its checksum with the device copy. These guards catch missing or damaged files; they do not replace visual review.
 
 ## Known failure modes and controls
 
@@ -55,15 +49,15 @@ Do not mark a story verified from an artifact produced by a failed or cancelled 
 
 ### Shell parsing inside the emulator action
 
-The Android emulator action invokes its `script` through a shell wrapper. Keep the workflow script to simple commands and put loops in `scripts/run-maestro-flows.sh`, which is validated with `bash -n`. Avoid Bash process substitution or complex multiline control flow directly inside the action input.
+The emulator action runs input lines independently. Keep each action's `script` to one Bash invocation. Shell variables, exit codes, pipelines and loops must stay inside that script. The host script must return a nonzero status even if diagnostic collection succeeds.
 
 ### Timeout and cancellation
 
-Gradle, emulator boot, and sequential story flows can exceed a short job budget. The job timeout is 120 minutes. A cancellation before Maestro completes produces diagnostic artifacts but no acceptance evidence.
+The native build and test jobs have separate 45- and 25-minute budgets. The Maestro build has 35 minutes; each isolated flow has 45 minutes. Check which step exhausted its budget before changing a timeout.
 
 ### Shared app state
 
-The runner executes flow files one at a time in sorted order. Do not switch back to a directory-level Maestro invocation or parallel execution unless every flow receives an isolated app ID, account, and database fixture.
+Each matrix job owns its API, database, fixture account and emulator. Locally, the runner executes flows in sorted order and resets the database before each attempt. Never parallelize against one shared fixture.
 
 ### Authentication and session handoff
 
@@ -86,13 +80,19 @@ npm run lint
 npm run test:ci
 node scripts/validate-mvp-evidence.mjs
 bash -n scripts/run-maestro-flows.sh
+bash -n e2e/android-native/run-us01.sh
+bash scripts/test-android-runners.sh
 ```
 
-For a local emulator run, start the isolated API and MongoDB fixture environment, build the APK with `EXPO_PUBLIC_API_URL=http://127.0.0.1:4000`, create the reverse tunnel, install the APK, and invoke:
+The runner checks simulate ADB and Maestro success and failure modes without a device. They are not E2E acceptance tests.
+
+For a local Maestro run, start the isolated API and MongoDB fixture environment, build the APK with `EXPO_PUBLIC_API_URL=http://127.0.0.1:4000`, create the reverse tunnel, install the APK, and invoke:
 
 ```bash
 bash scripts/run-maestro-flows.sh
 ```
+
+For native reproduction, use only a disposable emulator with the isolated API and freshly reset fixtures. Place the paired APKs in `android-e2e/app-release.apk` and `android-e2e/test.apk`, then run `bash e2e/android-native/run-us01.sh`. The script clears the app on the selected emulator (default `emulator-5554`).
 
 Never point a local or CI fixture reset at production MongoDB or the production API.
 

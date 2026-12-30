@@ -20,13 +20,20 @@ name: US-08 saved activity persistence
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
-- tapOn: Low-stakes game night
+- scrollUntilVisible:
+    element: 'Low-stakes game night(, .*)?'
+    direction: DOWN
+- tapOn: 'Low-stakes game night(, .*)?'
 - assertVisible:
     id: activity-save-toggle
 - assertVisible: Save activity

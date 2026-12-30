@@ -20,11 +20,15 @@ name: US-03 people search and recommendation reasons
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
 - tapOn:
     id: tab-people
@@ -37,7 +41,12 @@ name: US-03 people search and recommendation reasons
 - tapOn:
     id: people-search
 - inputText: Jonas
+- hideKeyboard
+- assertVisible: 1 person
 - assertVisible:
     id: profile-card-profile-jonas
-- assertVisible: 3 shared interests
 - takeScreenshot: evidence/US-03/01-people-search
+- tapOn:
+    id: profile-card-profile-jonas
+- assertVisible: Jonas Weber
+- assertVisible: You have 2 shared interests

@@ -15,6 +15,9 @@ name: US-01 registration validation
     id: welcome-sign-in
 - assertVisible:
     id: auth-sign-in-screen
+- scrollUntilVisible:
+    element: Create a profile
+    direction: DOWN
 - tapOn: Create a profile
 - assertVisible:
     id: auth-registration
@@ -25,6 +28,10 @@ name: US-01 registration validation
     id: registration-password
 - inputText: short
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: registration-continue
+    direction: DOWN
 - tapOn:
     id: registration-continue
 - assertVisible:

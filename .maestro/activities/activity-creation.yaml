@@ -20,11 +20,15 @@ name: US-04 activity validation and creation form
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
 - tapOn: Create
 - assertVisible: Create an activity

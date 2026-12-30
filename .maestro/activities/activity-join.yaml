@@ -20,17 +20,24 @@ name: US-07 community activity joining
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
-- assertVisible: Canal walk & coffee
 - scrollUntilVisible:
-    element: Canal walk & coffee
+    element: 'Conversational pace run(, .*)?'
     direction: DOWN
-- tapOn: Canal walk & coffee
+- tapOn: 'Conversational pace run(, .*)?'
+- assertVisible: Conversational pace run
+- scrollUntilVisible:
+    element: Join this activity
+    direction: DOWN
 - assertVisible: Join this activity
 - tapOn: Join this activity
 - assertVisible: You’re in

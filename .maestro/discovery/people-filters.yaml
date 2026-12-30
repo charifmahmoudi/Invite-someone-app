@@ -20,11 +20,15 @@ name: US-11 combined filters and recovery
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
 - tapOn:
     id: tab-people
@@ -34,14 +38,31 @@ name: US-11 combined filters and recovery
     timeout: 30000
 - tapOn: Filters
 - tapOn: Outdoors
+- scrollUntilVisible:
+    element: Saturday
+    direction: DOWN
 - tapOn: Saturday
+- scrollUntilVisible:
+    element: Activity buddies
+    direction: DOWN
 - tapOn: Activity buddies
+- scrollUntilVisible:
+    element: 1 person
+    direction: DOWN
 - assertVisible: 1 person
 - takeScreenshot: evidence/US-11/01-combined-filters
-- tapOn: Search
+- scrollUntilVisible:
+    element:
+      id: people-search
+    direction: UP
+- tapOn: 'Filters · 3'
+- tapOn:
+    id: people-search
 - inputText: no-match-for-invite
+- hideKeyboard
 - assertVisible: No matching people yet
 - takeScreenshot: evidence/US-11/02-no-results
 - tapOn: Clear filters
-- assertVisible: People worth inviting
+- assertVisible: 6 people
+- assertVisible: Filters
 - takeScreenshot: evidence/US-11/03-filters-cleared

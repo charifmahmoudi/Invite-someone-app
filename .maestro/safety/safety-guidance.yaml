@@ -20,11 +20,15 @@ name: US-10 first-meeting safety guidance
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
 - tapOn:
     id: tab-invites
@@ -32,14 +36,24 @@ name: US-10 first-meeting safety guidance
     visible:
       text: "Invitations"
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: invitations-safety-guidance
+    direction: DOWN
 - assertVisible:
     id: invitations-safety-guidance
-- assertVisible: Meet in public for first-time plans
+- assertVisible: 'Meet in public for first-time plans.*'
 - takeScreenshot: evidence/US-10/01-invitations-safety
-- assertVisible: Canal walk & coffee
-- tapOn: Canal walk & coffee
+- scrollUntilVisible:
+    element: '(?s).*Canal walk & coffee.*'
+    direction: UP
+- tapOn: '(?s).*Canal walk & coffee.*'
+- scrollUntilVisible:
+    element:
+      id: activity-safety-guidance
+    direction: DOWN
 - assertVisible:
     id: activity-safety-guidance
 - assertVisible: A comfortable first meeting
-- assertVisible: Meet in public, keep your own transport options
+- assertVisible: 'Meet in public, keep your own transport options.*'
 - takeScreenshot: evidence/US-10/02-activity-safety

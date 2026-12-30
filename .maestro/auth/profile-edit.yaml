@@ -20,17 +20,21 @@ name: US-02 profile editing and session lifecycle
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
 - stopApp
 - launchApp
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
 - tapOn:
     id: tab-profile
@@ -47,6 +51,7 @@ name: US-02 profile editing and session lifecycle
     id: profile-edit-name
 - eraseText
 - inputText: A
+- hideKeyboard
 - scrollUntilVisible:
     element:
       id: profile-edit-save
@@ -68,6 +73,7 @@ name: US-02 profile editing and session lifecycle
     id: profile-edit-headline
 - eraseText
 - inputText: Coffee walks and kind local plans
+- hideKeyboard
 - scrollUntilVisible:
     element:
       id: profile-edit-save
@@ -80,9 +86,13 @@ name: US-02 profile editing and session lifecycle
 - assertVisible:
     id: profile-summary
 - takeScreenshot: evidence/US-02/02-profile-updated
+- scrollUntilVisible:
+    element:
+      id: profile-sign-out
+    direction: DOWN
 - tapOn:
     id: profile-sign-out
-- assertVisible: Sign out?
-- tapOn: Sign out
+- assertVisible: 'Sign out[?]'
+- tapOn: '(?i)Sign out'
 - assertVisible:
     id: welcome-screen

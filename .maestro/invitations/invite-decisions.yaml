@@ -20,11 +20,15 @@ name: US-06 invitation decisions and cancellation
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
 - tapOn:
     id: tab-invites
@@ -32,14 +36,23 @@ name: US-06 invitation decisions and cancellation
     visible:
       text: "Invitations"
     timeout: 30000
-- assertVisible: Canal walk & coffee
+- assertVisible: '(?is).*Canal walk & coffee.*pending.*'
 - assertVisible: I’m in
 - takeScreenshot: evidence/US-06/01-pending-invitation
 - tapOn: I’m in
-- assertVisible: You’re in
+- scrollUntilVisible:
+    element: '(?is).*Canal walk & coffee.*accepted.*'
+    direction: DOWN
+- assertVisible: '(?is).*Canal walk & coffee.*accepted.*'
 - takeScreenshot: evidence/US-06/02-invitation-decision
+- scrollUntilVisible:
+    element: Sent
+    direction: UP
 - tapOn: Sent
-- assertVisible: Low-stakes game night
+- assertVisible: '(?is).*Nadia Okafor.*Low-stakes game night.*pending.*'
 - tapOn: Cancel invitation
-- assertVisible: cancelled
+- scrollUntilVisible:
+    element: '(?is).*Nadia Okafor.*Low-stakes game night.*cancelled.*'
+    direction: DOWN
+- assertVisible: '(?is).*Nadia Okafor.*Low-stakes game night.*cancelled.*'
 - takeScreenshot: evidence/US-06/03-cancelled-invitation

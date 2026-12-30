@@ -20,21 +20,25 @@ name: US-09 activity host and attendee trust context
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
     visible:
-      text: "What sounds good?"
+      text: "What sounds good[?]"
     timeout: 60000
 - scrollUntilVisible:
-    element: Canal walk & coffee
+    element: 'Canal walk & coffee(, .*)?'
     direction: DOWN
-- tapOn: Canal walk & coffee
+- tapOn: 'Canal walk & coffee(, .*)?'
+- assertVisible: 'Easygoing · 6 people max'
 - scrollUntilVisible:
-    element: Hosted by
+    element: Who’s going
     direction: DOWN
 - assertVisible: Hosted by
 - assertVisible: Who’s going
-- assertVisible: reliable
-- assertVisible: people max
+- assertVisible: '(?s).*% reliable · [0-9]+ plans.*'
 - takeScreenshot: evidence/US-09/01-activity-trust
