@@ -47,6 +47,10 @@ The host installs both APKs, clears the target **before** instrumentation starts
 
 `npm ci` requires a valid UTF-8 `package.json` and `package-lock.json`. A malformed blob can appear present in GitHub while behaving like a missing or binary file on the runner. Verify both files from the PR ref and parse the lockfile as JSON before rerunning E2E.
 
+### SDK setup fails before compilation
+
+On 2026-12-30, native run #7, Android E2E #81 and mobile preview #115 stopped with `Failed to find package 'tools'`. The v3 setup action's default package list included `tools`. Use `packages: platform-tools` for **every** build and device job. Confirm the setup log no longer requests the standalone `tools` package. No app test ran in those failed jobs.
+
 ### Shell parsing inside the emulator action
 
 The emulator action runs input lines independently. Keep each action's `script` to one Bash invocation. Shell variables, exit codes, pipelines and loops must stay inside that script. The host script must return a nonzero status even if diagnostic collection succeeds.

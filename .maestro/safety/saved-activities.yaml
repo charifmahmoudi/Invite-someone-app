@@ -41,4 +41,19 @@ name: US-08 saved activity persistence
 - tapOn:
     id: activity-save-toggle
 - assertVisible: Remove from saved activities
-- takeScreenshot: evidence/US-08/02-activity-saved
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'What sounds good[?]'
+    timeout: 60000
+- scrollUntilVisible:
+    element: 'Low-stakes game night(, .*)?'
+    direction: DOWN
+- tapOn: 'Low-stakes game night(, .*)?'
+- assertVisible:
+    id: activity-save-toggle
+- assertVisible: Remove from saved activities
+- takeScreenshot: evidence/US-08/02-save-restored
+- tapOn:
+    id: activity-save-toggle
+- assertVisible: Save activity

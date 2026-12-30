@@ -42,3 +42,10 @@ name: US-07 community activity joining
 - tapOn: Join this activity
 - assertVisible: You’re in
 - takeScreenshot: evidence/US-07/01-joined-activity
+- tapOn: '(?i)OK'
+- assertNotVisible: Join this activity
+- scrollUntilVisible:
+    element: You’re going
+    direction: UP
+- assertVisible: You’re going
+- takeScreenshot: evidence/US-07/02-join-unavailable

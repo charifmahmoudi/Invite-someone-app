@@ -46,4 +46,8 @@ name: US-12 approximate people map and privacy disclosure
 - tapOn: Open Jonas Weber's profile near Prenzlauer Berg
 - assertVisible:
     id: person-profile-summary
+- assertVisible: Jonas Weber
 - takeScreenshot: evidence/US-12/02-map-profile
+- assertVisible: '@jonasoutside · Prenzlauer Berg'
+- assertVisible: Approximate area for privacy
+- takeScreenshot: evidence/US-12/03-area-disclosure
