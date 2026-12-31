@@ -170,6 +170,16 @@ export const createApp = () => {
     message: { message: 'Too many sign-in attempts. Please wait and try again.' },
   });
 
+  // A managed identity must be provisioned before any member record is created.
+  // In particular, do not insert a password member and then fail to issue a token.
+  app.post(['/v1/auth/register', '/v1/auth/login'], (_request, response, next) => {
+    if (config.authMode !== 'internal') {
+      response.status(404).json({ message: 'Password authentication is not enabled.' });
+      return;
+    }
+    next();
+  });
+
   app.post('/v1/auth/register', authLimiter, async (request, response) => {
     const input = registerSchema.parse(request.body);
     const { members } = await getCollections();

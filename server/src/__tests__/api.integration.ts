@@ -249,6 +249,29 @@ describe('MongoDB-backed Invite API', () => {
     assert.equal(invitation?.status, 'accepted');
   });
 
+  it('US-07 rejects invite-only, past and full joins and never duplicates attendance', async () => {
+    const join = (id: string) =>
+      request(`/v1/activities/${id}/attendees/me`, { method: 'PUT' }, 'profile-me');
+    const { activities } = await getCollections();
+    assert.equal((await join('activity-restricted')).status, 403);
+    await activities.updateOne(
+      { _id: 'activity-run' },
+      { $set: { startAt: new Date(0).toISOString() } },
+    );
+    assert.equal((await join('activity-run')).status, 409);
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    await activities.updateOne(
+      { _id: 'activity-run' },
+      { $set: { startAt: future, capacity: 2, attendeeIds: ['profile-luis', 'profile-jonas'] } },
+    );
+    assert.equal((await join('activity-run')).status, 409);
+    await activities.updateOne({ _id: 'activity-run' }, { $set: { capacity: 3 } });
+    assert.equal((await join('activity-run')).status, 204);
+    assert.equal((await join('activity-run')).status, 204);
+    const activity = await activities.findOne({ _id: 'activity-run' });
+    assert.deepEqual(activity?.attendeeIds, ['profile-luis', 'profile-jonas', 'profile-me']);
+  });
+
   it('enforces community capacity under concurrent joins', async () => {
     const { activities } = await getCollections();
     await activities.updateOne(

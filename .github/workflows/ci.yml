@@ -96,6 +96,12 @@ jobs:
           exit 1
       - name: Run API integration suite
         run: npm run test:api-integration
+      - name: Test managed identity provisioning in isolation
+        env:
+          AUTH_MODE: firebase
+          FIREBASE_PROJECT_ID: demo-invite-ci
+          MONGODB_DB_NAME: invite_identity_ci_test
+        run: ./node_modules/.bin/tsx --test server/src/__tests__/identity.integration.ts
       - name: Upload MongoDB logs on failure
         if: failure()
         run: docker logs invite-mongo > mongodb-integration.log 2>&1 || true

@@ -11,7 +11,10 @@
         "src/domain/validation.ts",
         "server/src/app.ts"
       ],
-      "tests": ["src/__tests__/validation.test.ts"],
+      "tests": [
+        "src/__tests__/validation.test.ts",
+        "server/src/__tests__/identity.integration.ts"
+      ],
       "e2e": ".maestro/auth/registration-validation.yaml",
       "evidence": "evidence/US-01",
       "manualAnchor": "us-01--create-an-account-and-preferences",
@@ -28,8 +31,8 @@
         {
           "id": "US-01-AC-02",
           "testLayers": ["api", "e2e"],
-          "implementationRefs": ["src/app/(auth)/sign-up.tsx", "server/src/app.ts"],
-          "testRefs": [],
+          "implementationRefs": ["src/app/(auth)/sign-up.tsx", "server/src/identity-router.ts"],
+          "testRefs": ["server/src/__tests__/identity.integration.ts"],
           "e2eFlow": null,
           "screenshots": [
             "evidence/US-01/02-onboarding-complete.png",
@@ -41,7 +44,7 @@
           "id": "US-01-AC-03",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["server/src/identity-router.ts", "server/src/app.ts"],
-          "testRefs": [],
+          "testRefs": ["server/src/__tests__/identity.integration.ts"],
           "e2eFlow": null,
           "screenshots": ["evidence/US-01/04-account-link-required.png"],
           "manualAnchor": "us-01--create-an-account-and-preferences"
@@ -259,7 +262,7 @@
           "id": "US-07-AC-02",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["src/app/activity/[id].tsx", "server/src/app.ts"],
-          "testRefs": [],
+          "testRefs": ["server/src/__tests__/api.integration.ts"],
           "e2eFlow": ".maestro/activities/activity-join.yaml",
           "screenshots": ["evidence/US-07/02-join-unavailable.png"],
           "manualAnchor": "us-07--join-a-community-activity"
@@ -445,7 +448,7 @@
         "src/components/profile-card.tsx",
         "src/app/person/[id].tsx"
       ],
-      "tests": [],
+      "tests": ["src/__tests__/matching.test.ts", "server/src/__tests__/api.integration.ts"],
       "e2e": ".maestro/auth/person-profile.yaml",
       "evidence": "evidence/US-13",
       "manualAnchor": "us-13--review-a-persons-profile",
@@ -469,8 +472,8 @@
         {
           "id": "US-13-AC-02",
           "testLayers": ["api", "e2e"],
-          "implementationRefs": ["src/app/person/[id].tsx", "server/src/app.ts"],
-          "testRefs": [],
+          "implementationRefs": ["src/app/person/[id].tsx", "src/domain/matching.ts", "server/src/app.ts"],
+          "testRefs": ["src/__tests__/matching.test.ts", "server/src/__tests__/api.integration.ts"],
           "e2eFlow": ".maestro/auth/person-profile.yaml",
           "screenshots": ["evidence/US-13/03-invite-unavailable.png"],
           "manualAnchor": "us-13--review-a-persons-profile"

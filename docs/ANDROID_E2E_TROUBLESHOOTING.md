@@ -51,6 +51,8 @@ In [Android E2E #82](https://github.com/charifmahmoudi/Invite-someone-app/action
 2. Keep the tab bar's height and bottom padding in sync with the device inset. Tab screens end at the bar; standalone scroll screens apply the bottom inset to the viewport itself. Padding at the end of the scroll content alone does not protect partially scrolled controls.
 3. The native sign-in test now taps People, Invites, You and Plans and checks each destination before a screenshot can be published. Review the resulting Plans image for readable tab labels above the system controls. Confirm the US-04 submit action and US-09 attendee row on the same commit.
 
+[Native run #9](https://github.com/charifmahmoudi/Invite-someone-app/actions/runs/52873311913) passed the four-tab round trip at `2c3a574`. Visual review of the [Plans capture](https://github.com/charifmahmoudi/Invite-someone-app/actions/runs/52873311913/artifacts/18293365697) confirmed all four labels and icons above the separate Android navigation controls. This time-limited artifact is a regression check, not Firebase onboarding or story acceptance.
+
 ### Invitation note contains two messages
 
 US-05 starts with an editable suggestion. Clear that text before entering the personal note. Confirm the exact replacement before sending; a substring match can hide a second message.
@@ -88,6 +90,12 @@ Maestro form -> POST /v1/auth/login -> SecureStore session -> GET /v1/data -> /(
 ```
 
 If login succeeds but the tab screen never appears, inspect the API log and the session key before changing selectors. Android SecureStore keys must contain only letters, numbers, `.`, `-`, and `_`; the current key is `invite_mongodb_session_v1`.
+
+### Managed identity contract versus device evidence
+
+The managed-identity CI step runs in a separate Node process against the loopback replica set and `invite_identity_ci_test`. A temporary certificate replaces only the certificate download. The verifier, provisioning route, session lookup, indexes and transaction run normally. A failed collision check must not leave an identity mapping. Password registration must not write to a Firebase-mode database. See [identity.integration.ts](../server/src/__tests__/identity.integration.ts).
+
+These API tests do not sign in to Firebase or operate an Android device. Neither their success nor an internal sign-in screenshot satisfies US-01-AC-02 or US-01-AC-03.
 
 ## Local reproduction
 
