@@ -55,9 +55,11 @@ In [Android E2E #82](https://github.com/charifmahmoudi/Invite-someone-app/action
 
 ### Android Back exits a profile instead of returning to People
 
-In [US-13 on run #83](https://github.com/charifmahmoudi/Invite-someone-app/actions/runs/52873311985/job/163693842571), the last failed command looked for Sofia. The diagnostic image showed the Android launcher. In device logcat, `onBackKeyPressed` was followed immediately by a `CLOSE` transition bringing Home to the foreground. This was not a timeout waiting for a person card.
+[US-13 on run #83](https://github.com/charifmahmoudi/Invite-someone-app/actions/runs/52873311985/job/163693842571) first exposed the symptom: Android Home appeared after the hardware Back command. The focused-screen `BackHandler` added for the next revision did not solve it. [Run #84](https://github.com/charifmahmoudi/Invite-someone-app/actions/runs/52878258551) reproduced the close on commit `5939e23`; its diagnostic screenshot again showed the launcher immediately after Maestro's `back` command.
 
-Keep the hardware Back assertion. The person screen registers its handler only while focused, shares navigation with **Go back**, and falls back to People when opened without history. Check for `tab-people` immediately after Back. Find the next person by search rather than assuming the order of recommendations. Verify the header button returns to the filtered list as well.
+That revision opted into `android.predictiveBackGestureEnabled` while using Expo Router's regular `Stack`. In this tested configuration, Android handled Back before the screen's JavaScript callback. Expo SDK 57 documents the flag as an Android 13+ opt-in that defaults to false; Expo's predictive-back integration is documented for the experimental stack. Keep the flag disabled for the regular stack. This is a native manifest setting, so rebuild the APK before judging a change.
+
+Keep both navigation assertions: the hardware Back command must reveal `tab-people` without closing the app, and the visible **Go back** control must return to the filtered People list. Do not replace the hardware command with a header tap. Do not re-enable predictive Back without a replacement Android E2E run proving US-13 on the same native build. See the [Expo SDK 57 app configuration reference](https://docs.expo.dev/versions/v57.0.0/config/app/#predictivebackgestureenabled).
 
 ### A passing assertion leaves the subject outside the screenshot
 

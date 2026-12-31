@@ -220,7 +220,7 @@ Scenario IDs are stable evidence keys. A story is verified only when every scena
 
 - **Given** profiles with and without valid photo URLs and an eligible activity
 - **When** the member opens a person card and profile
-- **Then** a photo or initials fallback, introduction, trust/compatibility context, and a path to invite to an existing or new plan are visible
+- **Then** a photo or initials fallback, introduction, trust/compatibility context, and a path to invite to an existing or new plan are visible; Android system Back and the visible Go back control return to the People results without closing the app
 - **Evidence:** component + E2E; screenshots of fallback and full profile states
 
 #### US-13-AC-02 — Prevent ineligible invitation paths
