@@ -1,0 +1,66 @@
+appId: com.charifmahmoudi.invite
+name: US-08 saved activity persistence
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-screen
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: welcome-sign-in
+    direction: DOWN
+- tapOn:
+    id: welcome-sign-in
+- tapOn:
+    id: auth-email
+- inputText: ${E2E_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      text: "What sounds good[?]"
+    timeout: 60000
+- scrollUntilVisible:
+    element: 'Low-stakes game night(, .*)?'
+    direction: DOWN
+- tapOn: 'Low-stakes game night(, .*)?'
+- assertVisible:
+    id: activity-save-toggle
+- assertVisible: Save activity
+- takeScreenshot: evidence/US-08/01-activity-unsaved
+- tapOn:
+    id: activity-save-toggle
+- assertVisible: Could not save activity
+- assertVisible: 'Check your connection and tap the bookmark again[.]'
+- takeScreenshot: evidence/US-08/03-save-error
+- tapOn: '(?i)OK'
+- assertVisible: Save activity
+- tapOn:
+    id: activity-save-toggle
+- assertVisible: Remove from saved activities
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'What sounds good[?]'
+    timeout: 60000
+- scrollUntilVisible:
+    element: 'Low-stakes game night(, .*)?'
+    direction: DOWN
+- tapOn: 'Low-stakes game night(, .*)?'
+- assertVisible:
+    id: activity-save-toggle
+- assertVisible: Remove from saved activities
+- takeScreenshot: evidence/US-08/02-save-restored
+- tapOn:
+    id: activity-save-toggle
+- assertVisible: Save activity

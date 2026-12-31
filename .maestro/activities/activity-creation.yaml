@@ -1,0 +1,91 @@
+appId: com.charifmahmoudi.invite
+name: US-04 activity validation and creation form
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-screen
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: welcome-sign-in
+    direction: DOWN
+- tapOn:
+    id: welcome-sign-in
+- tapOn:
+    id: auth-email
+- inputText: ${E2E_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      text: "What sounds good[?]"
+    timeout: 60000
+- tapOn: Create
+- assertVisible: Create an activity
+- scrollUntilVisible:
+    element:
+      id: activity-create-submit
+    direction: DOWN
+- tapOn:
+    id: activity-create-submit
+- assertVisible:
+    id: activity-create-error
+- assertVisible: Title must be at least 4 characters.
+- takeScreenshot: evidence/US-04/01-activity-validation
+- scrollUntilVisible:
+    element:
+      id: activity-create-title
+    direction: UP
+- tapOn:
+    id: activity-create-title
+- inputText: Neighborhood coffee circle
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: activity-create-description
+    direction: DOWN
+- tapOn:
+    id: activity-create-description
+- inputText: Meet for a relaxed coffee and a short walk
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: activity-create-location
+    direction: DOWN
+- tapOn:
+    id: activity-create-location
+- inputText: Museum cafe
+- hideKeyboard
+- scrollUntilVisible:
+    element: Berlin
+    direction: DOWN
+- assertVisible: Museum cafe
+- assertVisible: Berlin
+- takeScreenshot: evidence/US-04/02-activity-form
+- scrollUntilVisible:
+    element:
+      id: activity-create-submit
+    direction: DOWN
+- tapOn:
+    id: activity-create-submit
+- extendedWaitUntil:
+    visible: 'Who might enjoy this[?]'
+    timeout: 30000
+- assertVisible: Neighborhood coffee circle
+- scrollUntilVisible:
+    element: Skip for now
+    direction: DOWN
+- tapOn: Skip for now
+- assertVisible: Neighborhood coffee circle
+- assertVisible: You’re hosting this plan
+- takeScreenshot: evidence/US-04/03-created-activity

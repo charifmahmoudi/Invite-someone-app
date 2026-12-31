@@ -1,4 +1,4 @@
-import { recommendProfiles, scoreProfileForActivity } from '@/domain/matching';
+import { canInviteToActivity, recommendProfiles, scoreProfileForActivity } from '@/domain/matching';
 import { createSeedData, DEMO_USER_ID } from '@/data/seed';
 
 describe('transparent people matching', () => {
@@ -20,6 +20,16 @@ describe('transparent people matching', () => {
     expect(ids).not.toContain(activity.hostId);
     activity.attendeeIds.forEach((id) => expect(ids).not.toContain(id));
     activity.invitedIds.forEach((id) => expect(ids).not.toContain(id));
+  });
+
+  it('US-13 offers a plan only to an eligible person while space remains', () => {
+    const games = data.activities.find((item) => item.id === 'activity-games')!;
+    expect(canInviteToActivity(games, DEMO_USER_ID)).toBe(false);
+    expect(canInviteToActivity(games, 'profile-emma')).toBe(false);
+    expect(canInviteToActivity(games, 'profile-sofia')).toBe(false);
+    expect(canInviteToActivity(games, 'profile-jonas')).toBe(true);
+    const full = { ...games, capacity: games.attendeeIds.length };
+    expect(canInviteToActivity(full, 'profile-jonas')).toBe(false);
   });
 
   it('US-05 ranks a same-category local above a less relevant candidate', () => {

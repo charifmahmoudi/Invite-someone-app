@@ -15,10 +15,14 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { state, signOut, toggleSavedActivity } = useApp();
   const profile = useCurrentProfile();
+  const localProfile = state.session?.mode === 'demo' || state.session?.mode === 'local';
   const hosted = state.activities.filter((activity) => activity.hostId === profile?.id);
 
   const logout = () => {
-    Alert.alert('Sign out?', 'Your locally saved demo data will remain on this device.', [
+    const message = localProfile
+      ? 'Your locally saved profile will remain on this device.'
+      : 'You can sign in again to see your plans and invitations.';
+    Alert.alert('Sign out?', message, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Sign out',
@@ -34,8 +38,12 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        <View style={styles.profileHero}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
+        testID="profile-screen"
+      >
+        <View style={styles.profileHero} testID="profile-summary">
           <View style={styles.heroTop}>
             <Avatar profile={profile} size={88} />
             <Button
@@ -43,6 +51,7 @@ export default function ProfileScreen() {
               icon="edit"
               label="Edit profile"
               onPress={() => router.push('/profile/edit')}
+              testID="profile-edit"
               variant="outline"
             />
           </View>
@@ -59,7 +68,7 @@ export default function ProfileScreen() {
             <Text style={styles.headline}>{profile.headline}</Text>
             <Text style={styles.bio}>{profile.bio}</Text>
           </View>
-          {state.session?.mode !== 'supabase' ? (
+          {localProfile ? (
             <View style={styles.modeBadge}>
               <AppIcon name="info" color={palette.forest} size={16} />
               <Text style={styles.modeText}>
@@ -147,7 +156,13 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        <Button icon="logout" label="Sign out" onPress={logout} variant="danger" />
+        <Button
+          icon="logout"
+          label="Sign out"
+          onPress={logout}
+          testID="profile-sign-out"
+          variant="danger"
+        />
         <Text style={styles.version}>Invite · MVP 1.0</Text>
       </ScrollView>
     </Screen>

@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AppIcon } from '@/components/ui/app-icon';
+import { MeetingGuidance } from '@/components/meeting-guidance';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -48,8 +48,8 @@ export default function InvitationsScreen() {
   };
 
   return (
-    <Screen>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+    <Screen testID="invitations-screen">
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll} testID="invitations-screen">
         <View style={styles.heading}>
           <Text style={styles.eyebrow}>MAKE IT EASY TO SAY YES</Text>
           <Text style={styles.title}>Invitations</Text>
@@ -80,6 +80,8 @@ export default function InvitationsScreen() {
             return (
               <View key={invitation.id} style={styles.card}>
                 <PressableScale
+                  accessibilityLabel={`${person.name}, ${activity.title}, ${formatActivityDate(activity.startAt)}, ${invitation.status}`}
+                  testID={`invitation-card-${invitation.id}`}
                   onPress={() =>
                     router.push({ pathname: '/activity/[id]', params: { id: activity.id } })
                   }
@@ -112,12 +114,17 @@ export default function InvitationsScreen() {
                     <View style={styles.actionButton}>
                       <Button
                         label="Not this time"
+                        testID={`invitation-decline-${invitation.id}`}
                         onPress={() => void respond(invitation, 'declined')}
                         variant="outline"
                       />
                     </View>
                     <View style={styles.actionButton}>
-                      <Button label="I’m in" onPress={() => void respond(invitation, 'accepted')} />
+                      <Button
+                        label="I’m in"
+                        testID={`invitation-accept-${invitation.id}`}
+                        onPress={() => void respond(invitation, 'accepted')}
+                      />
                     </View>
                   </View>
                 ) : null}
@@ -125,6 +132,7 @@ export default function InvitationsScreen() {
                 {invitation.status === 'pending' && segment === 'sent' ? (
                   <Button
                     label="Cancel invitation"
+                    testID={`invitation-cancel-${invitation.id}`}
                     onPress={() => void respond(invitation, 'cancelled')}
                     variant="ghost"
                   />
@@ -156,13 +164,7 @@ export default function InvitationsScreen() {
           />
         ) : null}
 
-        <View style={styles.safetyNote}>
-          <AppIcon name="shield" color={palette.forest} size={22} />
-          <Text style={styles.safetyText}>
-            Meet in public for first-time plans, tell someone where you are going, and trust your
-            instincts.
-          </Text>
-        </View>
+        <MeetingGuidance context="invitations" />
       </ScrollView>
     </Screen>
   );
@@ -220,12 +222,4 @@ const styles = StyleSheet.create({
   time: { ...typography.small, color: palette.inkMuted },
   actions: { flexDirection: 'row', gap: spacing.md, padding: spacing.lg, paddingTop: 0 },
   actionButton: { flex: 1 },
-  safetyNote: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    borderRadius: radius.lg,
-    backgroundColor: palette.forestSoft,
-    padding: spacing.lg,
-  },
-  safetyText: { ...typography.small, color: palette.forest, flex: 1 },
 });

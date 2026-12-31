@@ -1,0 +1,109 @@
+appId: com.charifmahmoudi.invite
+name: US-02 profile editing and session lifecycle
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-screen
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: welcome-sign-in
+    direction: DOWN
+- tapOn:
+    id: welcome-sign-in
+- tapOn:
+    id: auth-email
+- inputText: ${E2E_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      text: "What sounds good[?]"
+    timeout: 60000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      text: "What sounds good[?]"
+    timeout: 60000
+- tapOn:
+    id: tab-profile
+- extendedWaitUntil:
+    visible:
+      id: profile-summary
+    timeout: 30000
+- assertNotVisible: Local preview profile
+- assertNotVisible: Demo profile
+- takeScreenshot: evidence/US-02/01-profile-before
+- tapOn:
+    id: profile-edit
+- assertVisible:
+    id: profile-edit-screen
+- tapOn:
+    id: profile-edit-name
+- eraseText
+- inputText: A
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: profile-edit-save
+    direction: DOWN
+- tapOn:
+    id: profile-edit-save
+- assertVisible:
+    id: profile-edit-error
+- takeScreenshot: evidence/US-02/03-profile-validation
+- scrollUntilVisible:
+    element:
+      id: profile-edit-name
+    direction: UP
+- tapOn:
+    id: profile-edit-name
+- eraseText
+- inputText: Alex Verified
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: profile-edit-headline
+    direction: DOWN
+- tapOn:
+    id: profile-edit-headline
+    point: "98%,50%"
+- eraseText: 80
+- inputText: Coffee walks and kind local plans
+- hideKeyboard
+- assertVisible: Coffee walks and kind local plans
+- scrollUntilVisible:
+    element:
+      id: profile-edit-save
+    direction: DOWN
+- tapOn:
+    id: profile-edit-save
+- extendedWaitUntil:
+    visible: Alex Verified
+    timeout: 30000
+- assertVisible:
+    id: profile-summary
+- assertVisible: Coffee walks and kind local plans
+- assertNotVisible: Local preview profile
+- takeScreenshot: evidence/US-02/02-profile-updated
+- scrollUntilVisible:
+    element:
+      id: profile-sign-out
+    direction: DOWN
+- tapOn:
+    id: profile-sign-out
+- assertVisible: 'Sign out[?]'
+- tapOn: '(?i)Sign out'
+- assertVisible:
+    id: welcome-screen

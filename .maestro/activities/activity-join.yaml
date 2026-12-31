@@ -1,0 +1,53 @@
+appId: com.charifmahmoudi.invite
+name: US-07 community activity joining
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-screen
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: welcome-sign-in
+    direction: DOWN
+- tapOn:
+    id: welcome-sign-in
+- tapOn:
+    id: auth-email
+- inputText: ${E2E_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      text: "What sounds good[?]"
+    timeout: 60000
+- scrollUntilVisible:
+    element: 'Conversational pace run(, .*)?'
+    direction: DOWN
+- tapOn: 'Conversational pace run(, .*)?'
+- assertVisible: Conversational pace run
+- scrollUntilVisible:
+    element: Join this activity
+    direction: DOWN
+- assertVisible: Join this activity
+- tapOn: Join this activity
+- assertVisible: You’re in
+- takeScreenshot: evidence/US-07/01-joined-activity
+- tapOn: '(?i)OK'
+- assertNotVisible: Join this activity
+- scrollUntilVisible:
+    element: Conversational pace run
+    direction: UP
+- waitForAnimationToEnd
+- assertVisible: Conversational pace run
+- assertVisible: You’re going
+- takeScreenshot: evidence/US-07/02-join-unavailable

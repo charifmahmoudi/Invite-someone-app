@@ -3,6 +3,7 @@ import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { hash } from 'bcryptjs';
 
 import { seedActivities, seedInvitations, seedProfiles } from '../../src/data/seed';
+import type { Activity } from '../../src/types/domain';
 import {
   ensureDatabaseIndexes,
   getCollections,
@@ -23,9 +24,29 @@ export interface FirebaseFixtureIdentity {
   userId: string;
 }
 
+// Exists in the disposable database, but never in the client's built-in seed.
+// Alex is neither the host, a guest nor an invitee.
+const restrictedActivity: Activity = {
+  id: 'activity-restricted',
+  title: 'Private studio evening',
+  description: 'A private drawing session for the studio group.',
+  hostId: 'profile-maya',
+  category: 'Arts',
+  startAt: new Date(Date.now() + 86_400_000).toISOString(),
+  location: 'Studio meeting room',
+  city: 'Berlin',
+  capacity: 4,
+  attendeeIds: ['profile-maya', 'profile-jonas'],
+  invitedIds: [],
+  visibility: 'invite-only',
+  vibe: 'Focused',
+  createdAt: new Date().toISOString(),
+};
+const fixtureActivities = [...seedActivities, restrictedActivity];
+
 export const E2E_FIXTURE_IDS = {
   members: seedProfiles.map((profile) => profile.id),
-  activities: seedActivities.map((activity) => activity.id),
+  activities: fixtureActivities.map((activity) => activity.id),
   invitations: seedInvitations.map((invitation) => invitation.id),
 } as const;
 
@@ -103,7 +124,7 @@ export const resetE2EFixtures = async (firebaseIdentities: FirebaseFixtureIdenti
   await members.insertMany(memberDocuments);
   if (identityDocuments.length > 0) await userIdentities.insertMany(identityDocuments);
   await activities.insertMany(
-    seedActivities.map((activity) => ({ ...activity, _id: activity.id })),
+    fixtureActivities.map((activity) => ({ ...activity, _id: activity.id })),
   );
   await invitations.insertMany(
     seedInvitations.map((invitation) => ({
@@ -127,7 +148,7 @@ export const resetE2EFixtures = async (firebaseIdentities: FirebaseFixtureIdenti
     counts: {
       members: memberDocuments.length,
       identities: identityDocuments.length,
-      activities: seedActivities.length,
+      activities: fixtureActivities.length,
       invitations: seedInvitations.length,
       savedActivities: 1,
     },

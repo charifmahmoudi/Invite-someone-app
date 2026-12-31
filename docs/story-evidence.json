@@ -11,8 +11,11 @@
         "src/domain/validation.ts",
         "server/src/app.ts"
       ],
-      "tests": ["src/__tests__/validation.test.ts"],
-      "e2e": null,
+      "tests": [
+        "src/__tests__/validation.test.ts",
+        "server/src/__tests__/identity.integration.ts"
+      ],
+      "e2e": ".maestro/auth/registration-validation.yaml",
       "evidence": "evidence/US-01",
       "manualAnchor": "us-01--create-an-account-and-preferences",
       "criteria": [
@@ -21,15 +24,15 @@
           "testLayers": ["unit", "e2e"],
           "implementationRefs": ["src/app/(auth)/sign-up.tsx", "src/domain/validation.ts"],
           "testRefs": ["src/__tests__/validation.test.ts"],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/auth/registration-validation.yaml",
           "screenshots": ["evidence/US-01/01-registration-validation.png"],
           "manualAnchor": "us-01--create-an-account-and-preferences"
         },
         {
           "id": "US-01-AC-02",
           "testLayers": ["api", "e2e"],
-          "implementationRefs": ["src/app/(auth)/sign-up.tsx", "server/src/app.ts"],
-          "testRefs": [],
+          "implementationRefs": ["src/app/(auth)/sign-up.tsx", "server/src/identity-router.ts"],
+          "testRefs": ["server/src/__tests__/identity.integration.ts"],
           "e2eFlow": null,
           "screenshots": [
             "evidence/US-01/02-onboarding-complete.png",
@@ -41,7 +44,7 @@
           "id": "US-01-AC-03",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["server/src/identity-router.ts", "server/src/app.ts"],
-          "testRefs": [],
+          "testRefs": ["server/src/__tests__/identity.integration.ts"],
           "e2eFlow": null,
           "screenshots": ["evidence/US-01/04-account-link-required.png"],
           "manualAnchor": "us-01--create-an-account-and-preferences"
@@ -58,7 +61,7 @@
         "server/src/app.ts"
       ],
       "tests": ["src/__tests__/validation.test.ts"],
-      "e2e": null,
+      "e2e": ".maestro/auth/profile-edit.yaml",
       "evidence": "evidence/US-02",
       "manualAnchor": "us-02--edit-a-profile",
       "criteria": [
@@ -71,7 +74,7 @@
             "server/src/app.ts"
           ],
           "testRefs": ["src/__tests__/validation.test.ts"],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/auth/profile-edit.yaml",
           "screenshots": [
             "evidence/US-02/01-profile-before.png",
             "evidence/US-02/02-profile-updated.png"
@@ -83,7 +86,7 @@
           "testLayers": ["unit", "api", "e2e"],
           "implementationRefs": ["src/app/profile/edit.tsx", "server/src/app.ts"],
           "testRefs": ["src/__tests__/validation.test.ts"],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/auth/profile-edit.yaml",
           "screenshots": ["evidence/US-02/03-profile-validation.png"],
           "manualAnchor": "us-02--edit-a-profile"
         }
@@ -99,7 +102,7 @@
         "src/domain/matching.ts"
       ],
       "tests": ["src/__tests__/profile-discovery.test.ts", "src/__tests__/matching.test.ts"],
-      "e2e": null,
+      "e2e": ".maestro/discovery/people-search.yaml",
       "evidence": "evidence/US-03",
       "manualAnchor": "us-03--discover-compatible-people",
       "criteria": [
@@ -108,7 +111,7 @@
           "testLayers": ["unit", "api", "e2e"],
           "implementationRefs": ["src/app/(tabs)/people.tsx", "src/domain/profile-discovery.ts"],
           "testRefs": ["src/__tests__/profile-discovery.test.ts"],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/discovery/people-search.yaml",
           "screenshots": ["evidence/US-03/01-people-search.png"],
           "manualAnchor": "us-03--discover-compatible-people"
         },
@@ -117,7 +120,7 @@
           "testLayers": ["unit", "api", "e2e"],
           "implementationRefs": ["src/domain/matching.ts", "src/components/profile-card.tsx"],
           "testRefs": ["src/__tests__/matching.test.ts"],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/discovery/people-search.yaml",
           "screenshots": ["evidence/US-03/02-recommendation-reasons.png"],
           "manualAnchor": "us-03--discover-compatible-people"
         }
@@ -129,7 +132,7 @@
       "status": "partial",
       "implementation": ["src/app/create.tsx", "src/domain/validation.ts", "server/src/app.ts"],
       "tests": ["src/__tests__/validation.test.ts", "src/__tests__/app-reducer.test.ts"],
-      "e2e": null,
+      "e2e": ".maestro/activities/activity-creation.yaml",
       "evidence": "evidence/US-04",
       "manualAnchor": "us-04--create-an-activity",
       "criteria": [
@@ -138,7 +141,7 @@
           "testLayers": ["unit", "e2e"],
           "implementationRefs": ["src/app/create.tsx", "src/domain/validation.ts"],
           "testRefs": ["src/__tests__/validation.test.ts"],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/activities/activity-creation.yaml",
           "screenshots": ["evidence/US-04/01-activity-validation.png"],
           "manualAnchor": "us-04--create-an-activity"
         },
@@ -146,8 +149,8 @@
           "id": "US-04-AC-02",
           "testLayers": ["unit", "api", "e2e"],
           "implementationRefs": ["src/app/create.tsx", "server/src/app.ts"],
-          "testRefs": ["src/__tests__/app-reducer.test.ts"],
-          "e2eFlow": null,
+          "testRefs": ["src/__tests__/app-reducer.test.ts", "server/src/__tests__/api.integration.ts"],
+          "e2eFlow": ".maestro/activities/activity-creation.yaml",
           "screenshots": [
             "evidence/US-04/02-activity-form.png",
             "evidence/US-04/03-created-activity.png"
@@ -166,7 +169,7 @@
         "server/src/app.ts"
       ],
       "tests": ["src/__tests__/matching.test.ts", "src/__tests__/app-reducer.test.ts"],
-      "e2e": null,
+      "e2e": ".maestro/invitations/invite-send.yaml",
       "evidence": "evidence/US-05",
       "manualAnchor": "us-05--select-and-invite-recommended-members",
       "criteria": [
@@ -175,7 +178,7 @@
           "testLayers": ["unit", "api", "e2e"],
           "implementationRefs": ["src/app/invite/[activityId].tsx", "src/domain/matching.ts"],
           "testRefs": ["src/__tests__/matching.test.ts"],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/invitations/invite-send.yaml",
           "screenshots": ["evidence/US-05/01-eligible-invitees.png"],
           "manualAnchor": "us-05--select-and-invite-recommended-members"
         },
@@ -183,8 +186,8 @@
           "id": "US-05-AC-02",
           "testLayers": ["unit", "api", "e2e"],
           "implementationRefs": ["src/app/invite/[activityId].tsx", "server/src/app.ts"],
-          "testRefs": ["src/__tests__/app-reducer.test.ts"],
-          "e2eFlow": null,
+          "testRefs": ["src/__tests__/app-reducer.test.ts", "server/src/__tests__/api.integration.ts"],
+          "e2eFlow": ".maestro/invitations/invite-send.yaml",
           "screenshots": [
             "evidence/US-05/02-invitation-note.png",
             "evidence/US-05/03-sent-invitation.png"
@@ -203,7 +206,7 @@
         "server/src/app.ts"
       ],
       "tests": ["src/__tests__/app-reducer.test.ts", "server/src/__tests__/api.integration.ts"],
-      "e2e": null,
+      "e2e": ".maestro/invitations/invite-decisions.yaml",
       "evidence": "evidence/US-06",
       "manualAnchor": "us-06--accept-decline-or-cancel-an-invitation",
       "criteria": [
@@ -215,7 +218,7 @@
             "src/__tests__/app-reducer.test.ts",
             "server/src/__tests__/api.integration.ts"
           ],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/invitations/invite-decisions.yaml",
           "screenshots": [
             "evidence/US-06/01-pending-invitation.png",
             "evidence/US-06/02-invitation-decision.png"
@@ -226,8 +229,8 @@
           "id": "US-06-AC-02",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["src/app/(tabs)/invitations.tsx", "server/src/app.ts"],
-          "testRefs": ["server/src/__tests__/api.integration.ts"],
-          "e2eFlow": null,
+          "testRefs": ["server/src/__tests__/api.integration.ts", "src/__tests__/app-reducer.test.ts"],
+          "e2eFlow": ".maestro/invitations/invite-decisions.yaml",
           "screenshots": ["evidence/US-06/03-cancelled-invitation.png"],
           "manualAnchor": "us-06--accept-decline-or-cancel-an-invitation"
         }
@@ -239,7 +242,7 @@
       "status": "partial",
       "implementation": ["src/app/activity/[id].tsx", "server/src/app.ts"],
       "tests": ["src/__tests__/app-reducer.test.ts", "server/src/__tests__/api.integration.ts"],
-      "e2e": null,
+      "e2e": ".maestro/activities/activity-join.yaml",
       "evidence": "evidence/US-07",
       "manualAnchor": "us-07--join-a-community-activity",
       "criteria": [
@@ -251,7 +254,7 @@
             "src/__tests__/app-reducer.test.ts",
             "server/src/__tests__/api.integration.ts"
           ],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/activities/activity-join.yaml",
           "screenshots": ["evidence/US-07/01-joined-activity.png"],
           "manualAnchor": "us-07--join-a-community-activity"
         },
@@ -259,8 +262,8 @@
           "id": "US-07-AC-02",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["src/app/activity/[id].tsx", "server/src/app.ts"],
-          "testRefs": [],
-          "e2eFlow": null,
+          "testRefs": ["server/src/__tests__/api.integration.ts"],
+          "e2eFlow": ".maestro/activities/activity-join.yaml",
           "screenshots": ["evidence/US-07/02-join-unavailable.png"],
           "manualAnchor": "us-07--join-a-community-activity"
         }
@@ -276,7 +279,7 @@
         "server/src/app.ts"
       ],
       "tests": ["src/__tests__/app-reducer.test.ts", "server/src/__tests__/api.integration.ts"],
-      "e2e": null,
+      "e2e": ".maestro/safety/saved-activities.yaml",
       "evidence": "evidence/US-08",
       "manualAnchor": "us-08--save-an-activity",
       "criteria": [
@@ -292,7 +295,7 @@
             "src/__tests__/app-reducer.test.ts",
             "server/src/__tests__/api.integration.ts"
           ],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/safety/saved-activities.yaml",
           "screenshots": [
             "evidence/US-08/01-activity-unsaved.png",
             "evidence/US-08/02-save-restored.png"
@@ -303,8 +306,8 @@
           "id": "US-08-AC-02",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["src/state/app-context.tsx", "src/data/mongodb-api.ts"],
-          "testRefs": [],
-          "e2eFlow": null,
+          "testRefs": ["server/src/__tests__/api.integration.ts"],
+          "e2eFlow": ".maestro/safety/saved-activities.yaml",
           "screenshots": ["evidence/US-08/03-save-error.png"],
           "manualAnchor": "us-08--save-an-activity"
         }
@@ -316,7 +319,7 @@
       "status": "partial",
       "implementation": ["src/app/activity/[id].tsx", "src/app/person/[id].tsx"],
       "tests": ["server/src/__tests__/api.integration.ts"],
-      "e2e": null,
+      "e2e": ".maestro/activities/activity-trust.yaml",
       "evidence": "evidence/US-09",
       "manualAnchor": "us-09--review-hosts-and-attendees",
       "criteria": [
@@ -324,8 +327,8 @@
           "id": "US-09-AC-01",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["src/app/activity/[id].tsx", "src/app/person/[id].tsx"],
-          "testRefs": [],
-          "e2eFlow": null,
+          "testRefs": ["server/src/__tests__/api.integration.ts"],
+          "e2eFlow": ".maestro/activities/activity-trust.yaml",
           "screenshots": [
             "evidence/US-09/01-activity-trust.png",
             "evidence/US-09/02-attendee-profile.png"
@@ -337,7 +340,7 @@
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["server/src/app.ts", "src/app/activity/[id].tsx"],
           "testRefs": ["server/src/__tests__/api.integration.ts"],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/activities/activity-trust.yaml",
           "screenshots": ["evidence/US-09/03-restricted-activity.png"],
           "manualAnchor": "us-09--review-hosts-and-attendees"
         }
@@ -348,17 +351,17 @@
       "feature": "saved-plans-safety",
       "status": "partial",
       "implementation": ["src/app/(tabs)/invitations.tsx", "src/app/activity/[id].tsx"],
-      "tests": [],
-      "e2e": null,
+      "tests": ["src/__tests__/member-guidance.test.ts"],
+      "e2e": ".maestro/safety/safety-guidance.yaml",
       "evidence": "evidence/US-10",
       "manualAnchor": "us-10--follow-first-meeting-safety-guidance",
       "criteria": [
         {
           "id": "US-10-AC-01",
           "testLayers": ["component", "e2e"],
-          "implementationRefs": ["src/app/(tabs)/invitations.tsx", "src/app/activity/[id].tsx"],
-          "testRefs": [],
-          "e2eFlow": null,
+          "implementationRefs": ["src/app/(tabs)/invitations.tsx", "src/app/activity/[id].tsx", "src/components/meeting-guidance.tsx"],
+          "testRefs": ["src/__tests__/member-guidance.test.ts"],
+          "e2eFlow": ".maestro/safety/safety-guidance.yaml",
           "screenshots": [
             "evidence/US-10/01-invitation-safety.png",
             "evidence/US-10/02-activity-safety.png"
@@ -373,7 +376,7 @@
       "status": "partial",
       "implementation": ["src/app/(tabs)/people.tsx", "src/domain/profile-discovery.ts"],
       "tests": ["src/__tests__/profile-discovery.test.ts"],
-      "e2e": null,
+      "e2e": ".maestro/discovery/people-filters.yaml",
       "evidence": "evidence/US-11",
       "manualAnchor": "us-11--combine-discovery-filters",
       "criteria": [
@@ -382,7 +385,7 @@
           "testLayers": ["unit", "api", "e2e"],
           "implementationRefs": ["src/app/(tabs)/people.tsx", "src/domain/profile-discovery.ts"],
           "testRefs": ["src/__tests__/profile-discovery.test.ts"],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/discovery/people-filters.yaml",
           "screenshots": ["evidence/US-11/01-combined-filters.png"],
           "manualAnchor": "us-11--combine-discovery-filters"
         },
@@ -391,7 +394,7 @@
           "testLayers": ["unit", "e2e"],
           "implementationRefs": ["src/app/(tabs)/people.tsx", "src/domain/profile-discovery.ts"],
           "testRefs": ["src/__tests__/profile-discovery.test.ts"],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/discovery/people-filters.yaml",
           "screenshots": [
             "evidence/US-11/02-no-results.png",
             "evidence/US-11/03-filters-cleared.png"
@@ -405,8 +408,8 @@
       "feature": "people-discovery",
       "status": "partial",
       "implementation": ["src/components/people-map.tsx", "src/domain/profile-discovery.ts"],
-      "tests": ["src/__tests__/profile-discovery.test.ts"],
-      "e2e": null,
+      "tests": ["src/__tests__/profile-discovery.test.ts", "server/src/__tests__/api.integration.ts", "scripts/test-android-runners.sh"],
+      "e2e": ".maestro/discovery/people-map.yaml",
       "evidence": "evidence/US-12",
       "manualAnchor": "us-12--use-the-approximate-area-map",
       "criteria": [
@@ -417,8 +420,8 @@
             "src/components/people-map.tsx",
             "src/domain/profile-discovery.ts"
           ],
-          "testRefs": ["src/__tests__/profile-discovery.test.ts"],
-          "e2eFlow": null,
+          "testRefs": ["src/__tests__/profile-discovery.test.ts", "server/src/__tests__/api.integration.ts"],
+          "e2eFlow": ".maestro/discovery/people-map.yaml",
           "screenshots": [
             "evidence/US-12/01-approximate-map.png",
             "evidence/US-12/02-map-profile.png"
@@ -429,8 +432,8 @@
           "id": "US-12-AC-02",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["src/components/people-map.tsx", "server/src/app.ts"],
-          "testRefs": [],
-          "e2eFlow": null,
+          "testRefs": ["server/src/__tests__/api.integration.ts", "scripts/test-android-runners.sh"],
+          "e2eFlow": ".maestro/discovery/people-map.yaml",
           "screenshots": ["evidence/US-12/03-area-disclosure.png"],
           "manualAnchor": "us-12--use-the-approximate-area-map"
         }
@@ -445,8 +448,8 @@
         "src/components/profile-card.tsx",
         "src/app/person/[id].tsx"
       ],
-      "tests": [],
-      "e2e": null,
+      "tests": ["src/__tests__/member-guidance.test.ts", "src/__tests__/matching.test.ts", "server/src/__tests__/api.integration.ts"],
+      "e2e": ".maestro/auth/person-profile.yaml",
       "evidence": "evidence/US-13",
       "manualAnchor": "us-13--review-a-persons-profile",
       "criteria": [
@@ -458,8 +461,8 @@
             "src/components/profile-card.tsx",
             "src/app/person/[id].tsx"
           ],
-          "testRefs": [],
-          "e2eFlow": null,
+          "testRefs": ["src/__tests__/member-guidance.test.ts"],
+          "e2eFlow": ".maestro/auth/person-profile.yaml",
           "screenshots": [
             "evidence/US-13/01-avatar-fallback.png",
             "evidence/US-13/02-person-profile.png"
@@ -469,9 +472,9 @@
         {
           "id": "US-13-AC-02",
           "testLayers": ["api", "e2e"],
-          "implementationRefs": ["src/app/person/[id].tsx", "server/src/app.ts"],
-          "testRefs": [],
-          "e2eFlow": null,
+          "implementationRefs": ["src/app/person/[id].tsx", "src/domain/matching.ts", "server/src/app.ts"],
+          "testRefs": ["src/__tests__/matching.test.ts", "server/src/__tests__/api.integration.ts"],
+          "e2eFlow": ".maestro/auth/person-profile.yaml",
           "screenshots": ["evidence/US-13/03-invite-unavailable.png"],
           "manualAnchor": "us-13--review-a-persons-profile"
         }

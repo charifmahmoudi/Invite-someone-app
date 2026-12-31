@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
+import { MeetingGuidance } from '@/components/meeting-guidance';
 import { AppIcon } from '@/components/ui/app-icon';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -76,6 +77,7 @@ export default function ActivityDetailsScreen() {
         onBack={() => router.back()}
         right={
           <PressableScale
+            testID="activity-save-toggle"
             accessibilityLabel={saved ? 'Remove from saved activities' : 'Save activity'}
             haptic
             onPress={() => void toggleSavedActivity(activity.id)}
@@ -197,6 +199,7 @@ export default function ActivityDetailsScreen() {
             {attendees.map((profile) => (
               <PressableScale
                 key={profile.id}
+                  testID={`activity-attendee-${profile.id}`}
                 onPress={() =>
                   profile.id === userId
                     ? router.push('/(tabs)/profile')
@@ -232,15 +235,7 @@ export default function ActivityDetailsScreen() {
           </View>
         ) : null}
 
-        <View style={styles.safety}>
-          <AppIcon name="shield" color={palette.forest} size={23} />
-          <View style={styles.safetyCopy}>
-            <Text style={styles.safetyTitle}>A comfortable first meeting</Text>
-            <Text style={styles.safetyBody}>
-              Meet in public, keep your own transport options, and leave whenever you want.
-            </Text>
-          </View>
-        </View>
+        <MeetingGuidance context="activity" />
       </View>
     </ScrollScreen>
   );
@@ -343,16 +338,6 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   unavailableText: { ...typography.body, color: palette.inkMuted, textAlign: 'center' },
-  safety: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    borderRadius: radius.lg,
-    backgroundColor: palette.forestSoft,
-    padding: spacing.lg,
-  },
-  safetyCopy: { flex: 1, gap: 3 },
-  safetyTitle: { ...typography.bodyStrong, color: palette.forest },
-  safetyBody: { ...typography.small, color: palette.forest },
   notFound: {
     ...typography.body,
     color: palette.inkMuted,

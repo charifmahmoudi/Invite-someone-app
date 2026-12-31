@@ -1,7 +1,9 @@
 import { Redirect, Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIcon, type AppIconName } from '@/components/ui/app-icon';
+import { tabBarMetrics } from '@/components/ui/navigation-layout';
 import { palette, shadow, typography } from '@/constants/theme';
 import { useApp } from '@/state/app-context';
 
@@ -12,6 +14,7 @@ const tabIcon = (name: AppIconName) =>
 
 export default function TabsLayout() {
   const { state } = useApp();
+  const { bottom } = useSafeAreaInsets();
   if (!state.hydrated) return null;
   if (!state.session) return <Redirect href="/(auth)/welcome" />;
 
@@ -23,19 +26,17 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: palette.inkMuted,
         tabBarLabelStyle: { ...typography.micro, fontSize: 10 },
         tabBarStyle: {
-          height: 70,
-          paddingTop: 8,
-          paddingBottom: 9,
+          ...tabBarMetrics(bottom),
           backgroundColor: palette.surface,
           borderTopColor: palette.border,
           ...shadow.floating,
         },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Plans', tabBarIcon: tabIcon('home') }} />
-      <Tabs.Screen name="people" options={{ title: 'People', tabBarIcon: tabIcon('people') }} />
-      <Tabs.Screen name="invitations" options={{ title: 'Invites', tabBarIcon: tabIcon('mail') }} />
-      <Tabs.Screen name="profile" options={{ title: 'You', tabBarIcon: tabIcon('person') }} />
+      <Tabs.Screen name="index" options={{ title: 'Plans', tabBarButtonTestID: 'tab-plans', tabBarIcon: tabIcon('home') }} />
+      <Tabs.Screen name="people" options={{ title: 'People', tabBarButtonTestID: 'tab-people', tabBarIcon: tabIcon('people') }} />
+      <Tabs.Screen name="invitations" options={{ title: 'Invites', tabBarButtonTestID: 'tab-invites', tabBarIcon: tabIcon('mail') }} />
+      <Tabs.Screen name="profile" options={{ title: 'You', tabBarButtonTestID: 'tab-profile', tabBarIcon: tabIcon('person') }} />
     </Tabs>
   );
 }

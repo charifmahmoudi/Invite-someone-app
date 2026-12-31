@@ -1,0 +1,88 @@
+appId: com.charifmahmoudi.invite
+name: US-01 registration validation
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-screen
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: welcome-sign-in
+    direction: DOWN
+- tapOn:
+    id: welcome-sign-in
+- assertVisible:
+    id: auth-sign-in-screen
+- scrollUntilVisible:
+    element: Create a profile
+    direction: DOWN
+- tapOn: Create a profile
+- assertVisible:
+    id: auth-registration
+- tapOn:
+    id: registration-name
+- inputText: Alex Example
+- hideKeyboard
+- tapOn:
+    id: registration-email
+- inputText: invalid-email
+- hideKeyboard
+- tapOn:
+    id: registration-password
+- inputText: short
+- hideKeyboard
+- tapOn:
+    id: registration-city
+- inputText: Berlin
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: registration-continue
+    direction: DOWN
+- tapOn:
+    id: registration-continue
+- assertVisible:
+    id: registration-error
+- assertVisible: Enter a valid email address.
+- takeScreenshot: evidence/US-01/01-registration-validation
+- scrollUntilVisible:
+    element:
+      id: registration-email
+    direction: UP
+- tapOn:
+    id: registration-email
+    point: "95%,50%"
+- eraseText: 20
+- inputText: alex@example.com
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: registration-continue
+    direction: DOWN
+- tapOn:
+    id: registration-continue
+- assertVisible: Use at least 8 characters.
+- scrollUntilVisible:
+    element:
+      id: registration-password
+    direction: UP
+- tapOn:
+    id: registration-password
+    point: "95%,50%"
+- eraseText: 10
+- inputText: fixturepass123
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: registration-continue
+    direction: DOWN
+- tapOn:
+    id: registration-continue
+- scrollUntilVisible:
+    element: Create my profile
+    direction: DOWN
+- tapOn: Create my profile
+- assertVisible: Choose at least two interests.
+- assertNotVisible: 'What sounds good[?]'

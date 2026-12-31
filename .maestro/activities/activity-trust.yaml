@@ -1,0 +1,68 @@
+appId: com.charifmahmoudi.invite
+name: US-09 activity host and attendee trust context
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-screen
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: welcome-sign-in
+    direction: DOWN
+- tapOn:
+    id: welcome-sign-in
+- tapOn:
+    id: auth-email
+- inputText: ${E2E_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      text: "What sounds good[?]"
+    timeout: 60000
+- scrollUntilVisible:
+    element: 'Canal walk & coffee(, .*)?'
+    direction: DOWN
+- tapOn: 'Canal walk & coffee(, .*)?'
+- assertVisible: 'Easygoing · 6 people max'
+- scrollUntilVisible:
+    element: Who’s going
+    direction: DOWN
+- assertVisible: Hosted by
+- assertVisible: Who’s going
+- assertVisible: '(?s).*% reliable · [0-9]+ plans.*'
+- scrollUntilVisible:
+    element:
+      id: activity-attendee-profile-jonas
+    direction: DOWN
+- waitForAnimationToEnd
+- assertVisible: Hosted by
+- assertVisible: Who’s going
+- assertVisible:
+    id: activity-attendee-profile-jonas
+- takeScreenshot: evidence/US-09/01-activity-trust
+- tapOn:
+    id: activity-attendee-profile-jonas
+- assertVisible:
+    id: person-profile-summary
+- assertVisible: Jonas Weber
+- takeScreenshot: evidence/US-09/02-attendee-profile
+- openLink: 'invite://activity/activity-restricted'
+- extendedWaitUntil:
+    visible: 'This activity is no longer available[.]'
+    timeout: 15000
+- assertNotVisible: Private studio evening
+- assertNotVisible: Studio meeting room
+- assertNotVisible: Who’s going
+- assertNotVisible: Jonas Weber
+- takeScreenshot: evidence/US-09/03-restricted-activity

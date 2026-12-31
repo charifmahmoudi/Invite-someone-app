@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
+import { Alert } from 'react-native';
 
 import { appReducer, createInitialState } from '@/domain/app-reducer';
 import { createSeedData, DEMO_USER_ID } from '@/data/seed';
@@ -115,7 +116,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             return;
           }
         }
-      } catch {
+      } catch (error) {
+        if (process.env.EXPO_PUBLIC_E2E_DIAGNOSTICS === 'true') {
+          console.error(
+            '[Invite App] hydration failed:',
+            error instanceof Error ? error.message : 'unknown error',
+          );
+        }
         // The welcome screen remains available even if remote hydration fails.
       }
 
@@ -408,20 +415,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [run, state.activities, state.session],
   );
 
+  const pendingSaves = useRef(new Set<string>());
   const toggleSavedActivity = useCallback(
-    (activityId: string) =>
-      run(async () => {
-        const userId = state.session?.userId;
-        if (!userId) throw new Error('Sign in to save an activity.');
-        const willSave = !state.savedActivityIds.includes(activityId);
-        if (state.session?.mode === 'mongodb') {
-          await setMongoActivitySaved(activityId, willSave);
-        }
-        if (state.session?.mode === 'supabase') {
-          await setRemoteActivitySaved(activityId, userId, willSave);
-        }
-        dispatch({ type: 'toggle-saved', activityId });
-      }),
+    async (activityId: string) => {
+      const session = state.session;
+      if (!session || pendingSaves.current.has(activityId)) return;
+      const willSave = !state.savedActivityIds.includes(activityId);
+      pendingSaves.current.add(activityId);
+      try {
+        await run(async () => {
+          if (session.mode === 'mongodb') await setMongoActivitySaved(activityId, willSave);
+          if (session.mode === 'supabase') {
+            await setRemoteActivitySaved(activityId, session.userId, willSave);
+          }
+          dispatch({ type: 'set-saved', activityId, userId: session.userId, saved: willSave });
+        });
+      } catch {
+        // Every bookmark entry point uses this handler. Keep the previous state
+        // until persistence succeeds and give the member a way to try again.
+        Alert.alert(
+          willSave ? 'Could not save activity' : 'Could not remove saved activity',
+          'Check your connection and tap the bookmark again.',
+        );
+      } finally {
+        pendingSaves.current.delete(activityId);
+      }
+    },
     [run, state.savedActivityIds, state.session],
   );
 

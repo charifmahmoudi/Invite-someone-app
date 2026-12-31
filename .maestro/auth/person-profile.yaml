@@ -1,0 +1,93 @@
+appId: com.charifmahmoudi.invite
+name: US-13 profile trust context and invitation eligibility
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-screen
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: welcome-sign-in
+    direction: DOWN
+- tapOn:
+    id: welcome-sign-in
+- tapOn:
+    id: auth-email
+- inputText: ${E2E_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      text: "What sounds good[?]"
+    timeout: 60000
+- tapOn:
+    id: tab-people
+- extendedWaitUntil:
+    visible:
+      text: "People worth inviting"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: profile-card-profile-jonas
+    direction: DOWN
+- assertVisible:
+    id: profile-card-profile-jonas
+- takeScreenshot: evidence/US-13/01-avatar-fallback
+- tapOn:
+    id: profile-card-profile-jonas
+- assertVisible:
+    id: person-profile-summary
+- assertVisible: You have 2 shared interests
+- takeScreenshot: evidence/US-13/02-person-profile
+- scrollUntilVisible:
+    element: Invite to one of my plans
+    direction: DOWN
+- assertVisible: Invite to one of my plans
+- scrollUntilVisible:
+    element: Low-stakes game night
+    direction: DOWN
+- assertVisible: Invite
+- back
+- extendedWaitUntil:
+    visible:
+      id: tab-people
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: people-search
+    direction: UP
+- tapOn:
+    id: people-search
+- inputText: Sofia
+- hideKeyboard
+- assertVisible: 1 person
+- scrollUntilVisible:
+    element:
+      id: profile-card-profile-sofia
+    direction: DOWN
+- tapOn:
+    id: profile-card-profile-sofia
+- assertVisible:
+    id: person-profile-summary
+- scrollUntilVisible:
+    element: Create a plan first, then send a thoughtful invitation.
+    direction: DOWN
+- assertVisible: Create a plan first, then send a thoughtful invitation.
+- assertNotVisible: Low-stakes game night
+- takeScreenshot: evidence/US-13/03-invite-unavailable
+- scrollUntilVisible:
+    element: Go back
+    direction: UP
+- tapOn: Go back
+- assertVisible:
+    id: profile-card-profile-sofia

@@ -1,0 +1,58 @@
+appId: com.charifmahmoudi.invite
+name: US-03 people search and recommendation reasons
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-screen
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: welcome-sign-in
+    direction: DOWN
+- tapOn:
+    id: welcome-sign-in
+- tapOn:
+    id: auth-email
+- inputText: ${E2E_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      text: "What sounds good[?]"
+    timeout: 60000
+- tapOn:
+    id: tab-people
+- extendedWaitUntil:
+    visible:
+      text: "People worth inviting"
+    timeout: 30000
+- assertVisible:
+    id: people-search
+- tapOn:
+    id: people-search
+- inputText: Jonas
+- hideKeyboard
+- assertVisible: 1 person
+- assertVisible:
+    id: profile-card-profile-jonas
+- takeScreenshot: evidence/US-03/01-people-search
+- scrollUntilVisible:
+    element:
+      id: profile-card-profile-jonas
+    direction: DOWN
+- assertVisible: "View Jonas Weber's profile, 2 shared interests, About [0-9]+ km away"
+- takeScreenshot: evidence/US-03/02-recommendation-reasons
+- tapOn:
+    id: profile-card-profile-jonas
+- assertVisible: Jonas Weber
+- assertVisible: You have 2 shared interests

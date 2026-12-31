@@ -42,9 +42,7 @@ Do not commit a real UID, email address, token, MongoDB URI, or Firebase ID toke
 
 ## GitHub configuration
 
-Configure the isolated API with the three guarded variables above. Store the same fixture token as the protected GitHub repository secret `INVITE_E2E_FIXTURES_TOKEN`. The `Android E2E` workflow calls `scripts/reset-e2e-fixtures.sh` before building and launching the app.
-
-The workflow must target an isolated API through `INVITE_E2E_API_URL` or its manual `api_url` input. It refuses the production API URL explicitly.
+Both PR workflows build against `http://127.0.0.1:4000`. Device jobs create a disposable MongoDB replica set and a local API. The emulator reaches the API over `adb reverse`. Each Maestro attempt runs `scripts/reset-e2e-fixtures.sh` before launch. Native sign-in resets the database once before boot. The fixture token is local to this disposable setup; never reuse CI fixture values on a deployed server.
 
 ## Fixture inventory
 
@@ -52,12 +50,15 @@ The reset uses `src/data/seed.ts` as its canonical product dataset. Stable IDs i
 
 - members: `profile-me`, `profile-maya`, `profile-jonas`, `profile-sofia`, `profile-nadia`, `profile-luis`, and `profile-emma`;
 - activities: `activity-walk`, `activity-dumplings`, `activity-sketch`, `activity-games`, and `activity-run`;
+- server-only activity: `activity-restricted`, hosted by Maya with Jonas attending. The API tests prove it exists for these two members but not for Alex. The US-09 flow opens the exact deep link as Alex and checks the unavailable screen and absence of private details;
 - invitations from the canonical seed dataset;
 - saved activity: `profile-me:activity-sketch`.
 
 Internal-auth compatibility E2E signs in as `demo@invite.app` using the documented fixture password. Managed-auth E2E should use disposable Firebase identities and pass their mappings only through the protected reset request.
 
 ## Local verification
+
+For the US-08 flow only, replace the normal server command below with `npx tsx server/src/__tests__/start-save-failure-api.ts`. This loopback-only test server uses the authenticated compatibility API and the same guarded reset. The first save of `activity-games` by Alex after each reset returns HTTP 503. The retry and subsequent reads and deletes use MongoDB. The production entry point does not import the test server.
 
 Use a database name such as `invite_local_e2e`, enable fixtures, and supply a random token:
 

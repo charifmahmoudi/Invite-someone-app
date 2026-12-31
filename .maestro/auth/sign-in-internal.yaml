@@ -2,8 +2,14 @@ appId: com.charifmahmoudi.invite
 ---
 - launchApp:
     clearState: true
-- assertVisible:
-    id: welcome-screen
+- extendedWaitUntil:
+    visible:
+      id: welcome-screen
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: welcome-sign-in
+    direction: DOWN
 - tapOn:
     id: welcome-sign-in
 - assertVisible:
@@ -15,8 +21,15 @@ appId: com.charifmahmoudi.invite
     id: auth-password
 - inputText: ${E2E_PASSWORD}
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
 - tapOn:
     id: auth-submit
 - extendedWaitUntil:
-    visible: Plans
+    visible:
+      text: "What sounds good[?]"
     timeout: 60000
+- assertVisible: 'Hi Alex.*'
+- takeScreenshot: evidence/US-01/01-returning-member-signed-in

@@ -1,6 +1,6 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Alert, BackHandler, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { ActivityCard } from '@/components/activity-card';
 import { AppIcon } from '@/components/ui/app-icon';
@@ -10,6 +10,7 @@ import { Pill } from '@/components/ui/chip';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ScrollScreen } from '@/components/ui/screen';
 import { palette, radius, shadow, spacing, typography } from '@/constants/theme';
+import { canInviteToActivity } from '@/domain/matching';
 import { useApp, useCurrentProfile } from '@/state/app-context';
 
 export default function PersonDetailsScreen() {
@@ -20,13 +21,30 @@ export default function PersonDetailsScreen() {
   const profile = state.profiles.find((candidate) => candidate.id === id);
   const [referenceTime] = useState(() => Date.now());
 
+  // Return to the originating plan or people list. A direct link can have no stack.
+  const leaveProfile = useCallback(() => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/people');
+  }, [router]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return;
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        leaveProfile();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [leaveProfile]),
+  );
+
   if (!state.hydrated) return null;
   if (!state.session) return <Redirect href="/(auth)/welcome" />;
 
   if (!profile) {
     return (
       <ScrollScreen>
-        <ScreenHeader onBack={() => router.back()} title="Profile" />
+        <ScreenHeader onBack={leaveProfile} title="Profile" />
         <Text style={styles.notFound}>This profile could not be found.</Text>
       </ScrollScreen>
     );
@@ -43,7 +61,7 @@ export default function PersonDetailsScreen() {
     (activity) =>
       activity.hostId === state.session?.userId &&
       new Date(activity.startAt).getTime() > referenceTime &&
-      !activity.invitedIds.includes(profile.id),
+      canInviteToActivity(activity, profile.id),
   );
 
   const invite = (activityId: string) => {
@@ -82,10 +100,10 @@ export default function PersonDetailsScreen() {
 
   return (
     <ScrollScreen contentContainerStyle={styles.scroll}>
-      <ScreenHeader onBack={() => router.back()} title="Profile" />
-      <View style={styles.content}>
-        <View style={styles.hero}>
-          <Avatar profile={profile} size={96} />
+      <ScreenHeader onBack={leaveProfile} title="Profile" />
+      <View style={styles.content} testID="person-profile-screen">
+        <View style={styles.hero} testID="person-profile-summary">
+          <Avatar profile={profile} size={96} testID="person-profile-avatar" />
           <View style={styles.nameRow}>
             <Text style={styles.name}>{profile.name}</Text>
             {profile.isVerified ? <AppIcon name="shield" color={palette.forest} size={22} /> : null}
@@ -120,7 +138,7 @@ export default function PersonDetailsScreen() {
           </View>
         ) : null}
 
-        <View style={styles.section}>
+        <View style={styles.section} testID="person-invitation-options">
           <Text style={styles.sectionTitle}>Enjoys</Text>
           <View style={styles.pills}>
             {profile.interests.map((interest) => (

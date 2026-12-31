@@ -1,0 +1,61 @@
+appId: com.charifmahmoudi.invite
+name: US-10 first-meeting safety guidance
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-screen
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: welcome-sign-in
+    direction: DOWN
+- tapOn:
+    id: welcome-sign-in
+- tapOn:
+    id: auth-email
+- inputText: ${E2E_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      text: "What sounds good[?]"
+    timeout: 60000
+- tapOn:
+    id: tab-invites
+- extendedWaitUntil:
+    visible:
+      text: "Invitations"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: invitations-safety-guidance
+    direction: DOWN
+- assertVisible:
+    id: invitations-safety-guidance
+- assertVisible: 'Meet in public[.] Tell someone .*keep your own transport options[.] You can leave whenever you want[.]'
+- takeScreenshot: evidence/US-10/01-invitation-safety
+- scrollUntilVisible:
+    element:
+      id: invitation-card-invite-walk-me
+    direction: UP
+- tapOn:
+    id: invitation-card-invite-walk-me
+- scrollUntilVisible:
+    element:
+      id: activity-safety-guidance
+    direction: DOWN
+- assertVisible:
+    id: activity-safety-guidance
+- assertVisible: A comfortable first meeting
+- assertVisible: 'Meet in public[.] Tell someone .*keep your own transport options[.] You can leave whenever you want[.]'
+- takeScreenshot: evidence/US-10/02-activity-safety

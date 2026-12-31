@@ -220,7 +220,7 @@ Scenario IDs are stable evidence keys. A story is verified only when every scena
 
 - **Given** profiles with and without valid photo URLs and an eligible activity
 - **When** the member opens a person card and profile
-- **Then** a photo or initials fallback, introduction, trust/compatibility context, and a path to invite to an existing or new plan are visible
+- **Then** a photo or initials fallback, introduction, trust/compatibility context, and a path to invite to an existing or new plan are visible; Android system Back and the visible Go back control return to the People results without closing the app
 - **Evidence:** component + E2E; screenshots of fallback and full profile states
 
 #### US-13-AC-02 — Prevent ineligible invitation paths
@@ -234,6 +234,7 @@ Scenario IDs are stable evidence keys. A story is verified only when every scena
 
 - Android, iOS, and web use one typed route and component model.
 - All interactive controls have a label or visible text and a minimum practical touch target.
+- On Android, Plans, People, Invites and You must open their own screens without activating system navigation. Standalone form actions and attendee rows must remain reachable above the navigation bar. Cover the layout with `navigation-layout.test.ts`, the native sign-in tab round trip, and the US-04 and US-09 emulator flows.
 - Loading and errors do not silently discard an action.
 - Demo mode is visually identified and never represented as production authentication.
 - The service-role key is never accepted by client configuration.

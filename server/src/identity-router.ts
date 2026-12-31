@@ -18,7 +18,10 @@ import { getCollections, startSession, type GeoPoint, type MemberDocument } from
 const provisionSchema = z.object({
   name: z.string().trim().min(2).max(60),
   city: z.string().trim().min(2).max(80),
-  interests: z.array(z.enum(ACTIVITY_CATEGORIES)).min(1).max(8),
+  interests: z.array(z.enum(ACTIVITY_CATEGORIES)).max(8).refine(
+    (values) => new Set(values).size >= 2,
+    'Choose at least two interests.',
+  ),
   availability: z.array(z.enum(AVAILABILITY_OPTIONS)).min(1).max(4),
   connectionGoals: z.array(z.enum(CONNECTION_GOALS)).min(1).max(4),
 });
@@ -52,7 +55,12 @@ identityRouter.post('/provision', requireIdentity, async (request, response) => 
     return;
   }
 
-  const input = provisionSchema.parse(request.body);
+  const parsed = provisionSchema.safeParse(request.body);
+  if (!parsed.success) {
+    response.status(400).json({ message: parsed.error.issues[0]?.message ?? 'Check the profile.' });
+    return;
+  }
+  const input = parsed.data;
   const identity = authenticatedIdentity(response);
   if (identity.provider !== 'firebase') {
     response.status(400).json({ message: 'A Firebase identity is required.' });

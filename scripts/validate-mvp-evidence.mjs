@@ -92,7 +92,23 @@ for (const story of manifest.stories) {
         errors.push(`${criterion.id}: duplicate screenshot path`);
       seenScreenshots.add(screenshot);
     }
-    if (criterion.e2eFlow) validatePath(criterion.id, criterion.e2eFlow, 'E2E flow');
+    if (criterion.e2eFlow) {
+      validatePath(criterion.id, criterion.e2eFlow, 'E2E flow');
+      if (criterion.e2eFlow.startsWith('.maestro/') && existsSync(criterion.e2eFlow)) {
+        // Match the named captures staged by scripts/run-maestro-flows.sh.
+        // A declared path indicates test coverage, not an approved screenshot.
+        const flow = readFileSync(criterion.e2eFlow, 'utf8');
+        const captures = new Set(
+          [...flow.matchAll(/^- takeScreenshot: (evidence\/US-\d+\/[a-z0-9-]+)$/gm)].map(
+            (match) => `${match[1]}.png`,
+          ),
+        );
+        for (const screenshot of criterion.screenshots) {
+          if (!captures.has(screenshot))
+            errors.push(`${criterion.id}: ${criterion.e2eFlow} does not capture ${screenshot}`);
+        }
+      }
+    }
 
     if (story.status === 'verified') {
       if (criterion.testRefs.length === 0) {
@@ -148,6 +164,9 @@ const screenshotCount = criteria.reduce(
   (count, criterion) => count + criterion.screenshots.length,
   0,
 );
+const linkedCaptures = criteria
+  .filter((criterion) => criterion.e2eFlow)
+  .reduce((count, criterion) => count + criterion.screenshots.length, 0);
 const report = [
   '# MVP traceability report',
   '',
@@ -156,6 +175,7 @@ const report = [
   `- Criteria with current automated-test references: ${criteriaWithTests}/${criteria.length}`,
   `- Criteria with current Android E2E flows: ${criteriaWithE2E}/${criteria.length}`,
   `- Required screenshot checkpoints: ${screenshotCount}`,
+  `- Checkpoints linked to flows (not visual approvals): ${linkedCaptures}/${screenshotCount}`,
   `- Story status: ${Object.entries(statusCounts)
     .map(([status, count]) => `${status}=${count}`)
     .join(', ')}`,

@@ -90,11 +90,7 @@ export default function CreateActivityScreen() {
   };
 
   return (
-    <ScrollScreen
-      keyboardAware
-      edges={['top', 'left', 'right']}
-      contentContainerStyle={styles.scroll}
-    >
+    <ScrollScreen keyboardAware contentContainerStyle={styles.scroll}>
       <ScreenHeader eyebrow="NEW PLAN" onBack={() => router.back()} title="Create an activity" />
       <View style={styles.content}>
         <View style={styles.heading}>
@@ -108,6 +104,7 @@ export default function CreateActivityScreen() {
           <Text style={styles.sectionTitle}>What are you planning?</Text>
           <InputField
             label="Title"
+            testID="activity-create-title"
             maxLength={70}
             onChangeText={setTitle}
             placeholder="Canal walk & coffee"
@@ -115,6 +112,7 @@ export default function CreateActivityScreen() {
           />
           <InputField
             label="Description"
+            testID="activity-create-description"
             maxLength={500}
             multiline
             onChangeText={setDescription}
@@ -173,6 +171,7 @@ export default function CreateActivityScreen() {
           ) : null}
           <InputField
             label="Meeting place"
+            testID="activity-create-location"
             onChangeText={setLocation}
             placeholder="Café name, park entrance, or address"
             value={location}
@@ -250,7 +249,7 @@ export default function CreateActivityScreen() {
         </View>
 
         {formError ? (
-          <Text accessibilityRole="alert" style={styles.error}>
+          <Text accessibilityRole="alert" style={styles.error} testID="activity-create-error">
             {formError}
           </Text>
         ) : null}
@@ -259,6 +258,7 @@ export default function CreateActivityScreen() {
           label="Create & invite people"
           loading={state.busy}
           onPress={() => void submit()}
+          testID="activity-create-submit"
         />
       </View>
     </ScrollScreen>
