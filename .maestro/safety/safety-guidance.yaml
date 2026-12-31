@@ -42,7 +42,7 @@ name: US-10 first-meeting safety guidance
     direction: DOWN
 - assertVisible:
     id: invitations-safety-guidance
-- assertVisible: 'Meet in public for first-time plans.*'
+- assertVisible: 'Meet in public[.] Tell someone .*keep your own transport options[.] You can leave whenever you want[.]'
 - takeScreenshot: evidence/US-10/01-invitation-safety
 - scrollUntilVisible:
     element:
@@ -57,5 +57,5 @@ name: US-10 first-meeting safety guidance
 - assertVisible:
     id: activity-safety-guidance
 - assertVisible: A comfortable first meeting
-- assertVisible: 'Meet in public, keep your own transport options.*'
+- assertVisible: 'Meet in public[.] Tell someone .*keep your own transport options[.] You can leave whenever you want[.]'
 - takeScreenshot: evidence/US-10/02-activity-safety

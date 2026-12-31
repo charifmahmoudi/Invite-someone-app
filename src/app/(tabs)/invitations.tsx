@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AppIcon } from '@/components/ui/app-icon';
+import { MeetingGuidance } from '@/components/meeting-guidance';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -163,13 +163,7 @@ export default function InvitationsScreen() {
           />
         ) : null}
 
-        <View style={styles.safetyNote} testID="invitations-safety-guidance">
-          <AppIcon name="shield" color={palette.forest} size={22} />
-          <Text style={styles.safetyText}>
-            Meet in public for first-time plans, tell someone where you are going, and trust your
-            instincts.
-          </Text>
-        </View>
+        <MeetingGuidance context="invitations" />
       </ScrollView>
     </Screen>
   );
@@ -227,12 +221,4 @@ const styles = StyleSheet.create({
   time: { ...typography.small, color: palette.inkMuted },
   actions: { flexDirection: 'row', gap: spacing.md, padding: spacing.lg, paddingTop: 0 },
   actionButton: { flex: 1 },
-  safetyNote: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    borderRadius: radius.lg,
-    backgroundColor: palette.forestSoft,
-    padding: spacing.lg,
-  },
-  safetyText: { ...typography.small, color: palette.forest, flex: 1 },
 });

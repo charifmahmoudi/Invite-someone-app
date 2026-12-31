@@ -12,6 +12,14 @@ timeout() { shift; "$@"; }
 adb() {
   echo "$*" >>calls
   case "$*" in
+    'shell dumpsys package com.charifmahmoudi.invite')
+      [[ "$scenario" != no_package ]] || return 0
+      echo 'Package [com.charifmahmoudi.invite] (fixture):'
+      case "$scenario" in
+        FINE|COARSE|BACKGROUND) echo "android.permission.ACCESS_${scenario}_LOCATION" ;;
+        *) echo 'android.permission.INTERNET' ;;
+      esac
+      ;;
     'shell pm clear com.charifmahmoudi.invite')
       echo Success
       ;;
@@ -49,6 +57,13 @@ mock_maestro() {
     return 1
   fi
   if [[ "$scenario" != missing ]]; then
+    if [[ "$MAESTRO_FLOW" == .maestro/discovery/people-map.yaml ]]; then
+      mkdir -p "$3/flow/takeScreenshot/evidence/US-12"
+      for capture in 01-approximate-map 02-map-profile 03-area-disclosure; do
+        printf 'fixture' > "$3/flow/takeScreenshot/evidence/US-12/$capture.png"
+      done
+      return 0
+    fi
     mkdir -p "$3/flow/takeScreenshot/evidence/US-01"
     printf 'fixture' > "$3/flow/takeScreenshot/evidence/US-01/01-returning-member-signed-in.png"
   fi
@@ -69,11 +84,19 @@ check() (
     script=scripts/run-maestro-flows.sh
     folder=evidence
   fi
+  local image=US-01/01-returning-member-signed-in.png
+  if [[ "$runner" == map ]]; then
+    export MAESTRO_FLOW=.maestro/discovery/people-map.yaml
+    image=US-12/03-area-disclosure.png
+  fi
   bash "$root/$script" >output.log 2>&1 || status=$?
   if [[ "$expected" == pass ]]; then
-    [[ $status == 0 && -s "$folder/US-01/01-returning-member-signed-in.png" ]]
+    [[ $status == 0 && -s "$folder/$image" ]]
   else
-    [[ $status != 0 && ! -e "$folder/US-01/01-returning-member-signed-in.png" ]]
+    [[ $status != 0 && ! -e "$folder/$image" ]]
+    if [[ "$runner" == map ]]; then
+      [[ $(grep -c '^maestro$' calls) == 0 ]]
+    fi
   fi
   case "$scenario" in
     assertion) [[ $(grep -c '^maestro$' calls) == 1 ]] ;;
@@ -93,3 +116,7 @@ check maestro assertion fail
 check maestro missing fail
 check maestro reset_failed fail
 check maestro retry pass
+check map success pass
+for failure in FINE COARSE BACKGROUND no_package; do
+  check map "$failure" fail
+done

@@ -34,6 +34,7 @@ export function Avatar({ profile, size = 44, style, testID }: AvatarProps) {
       <Text style={[styles.initials, { fontSize }]}>{initials}</Text>
       {profile?.avatarUrl && failedUrl !== profile.avatarUrl ? (
         <Image
+          testID={testID ? `${testID}-photo` : undefined}
           accessibilityElementsHidden
           onError={() => setFailedUrl(profile.avatarUrl)}
           resizeMode="cover"

@@ -351,7 +351,7 @@
       "feature": "saved-plans-safety",
       "status": "partial",
       "implementation": ["src/app/(tabs)/invitations.tsx", "src/app/activity/[id].tsx"],
-      "tests": [],
+      "tests": ["src/__tests__/member-guidance.test.ts"],
       "e2e": ".maestro/safety/safety-guidance.yaml",
       "evidence": "evidence/US-10",
       "manualAnchor": "us-10--follow-first-meeting-safety-guidance",
@@ -359,8 +359,8 @@
         {
           "id": "US-10-AC-01",
           "testLayers": ["component", "e2e"],
-          "implementationRefs": ["src/app/(tabs)/invitations.tsx", "src/app/activity/[id].tsx"],
-          "testRefs": [],
+          "implementationRefs": ["src/app/(tabs)/invitations.tsx", "src/app/activity/[id].tsx", "src/components/meeting-guidance.tsx"],
+          "testRefs": ["src/__tests__/member-guidance.test.ts"],
           "e2eFlow": ".maestro/safety/safety-guidance.yaml",
           "screenshots": [
             "evidence/US-10/01-invitation-safety.png",
@@ -408,7 +408,7 @@
       "feature": "people-discovery",
       "status": "partial",
       "implementation": ["src/components/people-map.tsx", "src/domain/profile-discovery.ts"],
-      "tests": ["src/__tests__/profile-discovery.test.ts"],
+      "tests": ["src/__tests__/profile-discovery.test.ts", "server/src/__tests__/api.integration.ts", "scripts/test-android-runners.sh"],
       "e2e": ".maestro/discovery/people-map.yaml",
       "evidence": "evidence/US-12",
       "manualAnchor": "us-12--use-the-approximate-area-map",
@@ -420,7 +420,7 @@
             "src/components/people-map.tsx",
             "src/domain/profile-discovery.ts"
           ],
-          "testRefs": ["src/__tests__/profile-discovery.test.ts"],
+          "testRefs": ["src/__tests__/profile-discovery.test.ts", "server/src/__tests__/api.integration.ts"],
           "e2eFlow": ".maestro/discovery/people-map.yaml",
           "screenshots": [
             "evidence/US-12/01-approximate-map.png",
@@ -432,7 +432,7 @@
           "id": "US-12-AC-02",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["src/components/people-map.tsx", "server/src/app.ts"],
-          "testRefs": [],
+          "testRefs": ["server/src/__tests__/api.integration.ts", "scripts/test-android-runners.sh"],
           "e2eFlow": ".maestro/discovery/people-map.yaml",
           "screenshots": ["evidence/US-12/03-area-disclosure.png"],
           "manualAnchor": "us-12--use-the-approximate-area-map"
@@ -448,7 +448,7 @@
         "src/components/profile-card.tsx",
         "src/app/person/[id].tsx"
       ],
-      "tests": ["src/__tests__/matching.test.ts", "server/src/__tests__/api.integration.ts"],
+      "tests": ["src/__tests__/member-guidance.test.ts", "src/__tests__/matching.test.ts", "server/src/__tests__/api.integration.ts"],
       "e2e": ".maestro/auth/person-profile.yaml",
       "evidence": "evidence/US-13",
       "manualAnchor": "us-13--review-a-persons-profile",
@@ -461,7 +461,7 @@
             "src/components/profile-card.tsx",
             "src/app/person/[id].tsx"
           ],
-          "testRefs": [],
+          "testRefs": ["src/__tests__/member-guidance.test.ts"],
           "e2eFlow": ".maestro/auth/person-profile.yaml",
           "screenshots": [
             "evidence/US-13/01-avatar-fallback.png",

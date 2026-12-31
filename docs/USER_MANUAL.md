@@ -27,6 +27,16 @@
 
 Already a member? Tap **I already have an account** and sign in. On **Plans**, look for your name above **What sounds good?** If the app says your email already belongs to an account, use the original sign-in method. Matching email addresses do not merge accounts.
 
+#### What you see after signing in
+
+<img src="./preview/returning-member-plans.png" width="324" alt="Plans for Alex: Create, two new invitations, a game night and the four app tabs above Android navigation." />
+
+In this example, Alex can tap **Create** to start with an idea, or open **Low-stakes game night** to choose people for an existing plan. **2 new invitations** opens plans other people have offered Alex. Opening an invitation does not accept it.
+
+The bottom row belongs to Invite: **Plans**, **People**, **Invites** and **You**. Android’s Back, Home and Overview controls are on a separate row below it.
+
+*Preview from [Android Native Evidence #9](https://github.com/charifmahmoudi/Invite-someone-app/actions/runs/52873311913), commit [2c3a574](https://github.com/charifmahmoudi/Invite-someone-app/commit/2c3a574857cca817dfddb1c5ba0fe35c57f1b48d). This is a returning test member, not new-account verification.*
+
 ## 2. Member profiles
 
 ### US-02 — Edit a profile

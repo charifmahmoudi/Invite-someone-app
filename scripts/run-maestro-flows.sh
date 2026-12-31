@@ -47,9 +47,28 @@ stage_captures() {
   done
 }
 
+# A granted permission can hide a system dialog. Check the installed APK
+# itself, and fail closed if Package Manager cannot identify the app.
+check_map_permissions() {
+  local info
+  info=$(adb shell dumpsys package com.charifmahmoudi.invite) || return 1
+  if ! grep -Fq 'Package [com.charifmahmoudi.invite]' <<<"$info"; then
+    echo 'Unable to inspect Invite location permissions.' >&2
+    return 1
+  fi
+  if grep -Eq 'android\.permission\.ACCESS_(FINE|COARSE|BACKGROUND)_LOCATION' <<<"$info"; then
+    echo 'US-12: the installed app must not request live location.' >&2
+    return 1
+  fi
+  echo 'US-12: installed Invite package has no live location permissions.'
+}
+
 for flow in "${flows[@]}"; do
   echo "Running Maestro flow: $flow"
   case_name=$(basename "$flow" .yaml)
+  if [[ "$case_name" == people-map ]]; then
+    check_map_permissions
+  fi
   for attempt in 1 2; do
     # clearState resets only Android. Reset the isolated API on every attempt.
     bash scripts/reset-e2e-fixtures.sh

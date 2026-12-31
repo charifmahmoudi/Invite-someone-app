@@ -249,6 +249,33 @@ describe('MongoDB-backed Invite API', () => {
     assert.equal(invitation?.status, 'accepted');
   });
 
+  it('US-12 exposes only the public area and never the database search point', async () => {
+    const { members } = await getCollections();
+    const privatePoint: [number, number] = [13.421357, 52.541359];
+    await members.updateOne(
+      { _id: 'profile-jonas' },
+      { $set: { mapPoint: { type: 'Point', coordinates: privatePoint } } },
+    );
+    for (const url of ['/v1/data', '/v1/profiles?query=Jonas']) {
+      const response = await request(url, {}, 'profile-me');
+      assert.equal(response.status, 200);
+      type Result = { id: string; approximateLocation?: unknown };
+      const body = (await response.json()) as Result[] | { profiles: Result[] };
+      const people = Array.isArray(body) ? body : body.profiles;
+      const jonas = people.find((person) => person.id === 'profile-jonas');
+      assert.ok(jonas);
+      assert.deepEqual(jonas.approximateLocation, {
+        area: 'Prenzlauer Berg',
+        coordinates: [13.42, 52.54],
+      });
+      assert.equal('mapPoint' in jonas, false);
+      assert.equal('email' in jonas, false);
+      for (const coordinate of privatePoint) {
+        assert.equal(JSON.stringify(body).includes(String(coordinate)), false);
+      }
+    }
+  });
+
   it('US-07 rejects invite-only, past and full joins and never duplicates attendance', async () => {
     const join = (id: string) =>
       request(`/v1/activities/${id}/attendees/me`, { method: 'PUT' }, 'profile-me');
