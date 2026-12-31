@@ -93,6 +93,23 @@ public final class Us01SignInTest {
     } finally {
       image.recycle();
     }
+
+    // A node can be "visible" while Android's navigation bar owns the tap.
+    // Validate the real hit targets before the host can publish the capture.
+    openTab("tab-people", By.text("People worth inviting").pkg(APP_ID));
+    openTab("tab-invites", By.text("Invitations").pkg(APP_ID));
+    openTab("tab-profile", testId("profile-summary"));
+    openTab("tab-plans", heading);
+  }
+
+  private void openTab(String id, BySelector destination) {
+    UiObject2 tab = device.wait(Until.findObject(testId(id)), 10_000L);
+    assertNotNull("Missing tab: " + id, tab);
+    tab.click();
+    assertTrue("Tab did not open its destination: " + id,
+        device.wait(Until.hasObject(destination), 15_000L));
+    device.waitForIdle(1000);
+    assertTrue("Tab left Invite: " + id, APP_ID.equals(device.getCurrentPackageName()));
   }
 
   // Ignore system bars, which can be visible even when the app surface is blank.

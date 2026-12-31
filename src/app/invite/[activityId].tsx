@@ -110,6 +110,7 @@ export default function InvitePeopleScreen() {
             return (
               <ProfileCard
                 key={result.profile.id}
+                testID={`invite-candidate-${result.profile.id}`}
                 onPress={() => toggle(result.profile.id)}
                 profile={result.profile}
                 reasons={result.reasons.slice(0, 2)}

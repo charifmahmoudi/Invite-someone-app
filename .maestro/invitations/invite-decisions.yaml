@@ -39,7 +39,8 @@ name: US-06 invitation decisions and cancellation
 - assertVisible: '(?is).*Canal walk & coffee.*pending.*'
 - assertVisible: I’m in
 - takeScreenshot: evidence/US-06/01-pending-invitation
-- tapOn: I’m in
+- tapOn:
+    id: invitation-accept-invite-walk-me
 - scrollUntilVisible:
     element: '(?is).*Canal walk & coffee.*accepted.*'
     direction: DOWN
@@ -50,7 +51,8 @@ name: US-06 invitation decisions and cancellation
     direction: UP
 - tapOn: Sent
 - assertVisible: '(?is).*Nadia Okafor.*Low-stakes game night.*pending.*'
-- tapOn: Cancel invitation
+- tapOn:
+    id: invitation-cancel-invite-games-nadia
 - scrollUntilVisible:
     element: '(?is).*Nadia Okafor.*Low-stakes game night.*cancelled.*'
     direction: DOWN

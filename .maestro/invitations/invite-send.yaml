@@ -40,17 +40,20 @@ name: US-05 recommended invitees and personal note
 - tapOn: Invite more people
 - assertVisible: 'Who might enjoy this[?]'
 - scrollUntilVisible:
-    element: "View Jonas Weber's profile"
+    element:
+      id: invite-candidate-profile-jonas
     direction: DOWN
-- assertVisible: "View Jonas Weber's profile"
+- assertVisible: 'Select Jonas Weber for this invitation, .*'
 - takeScreenshot: evidence/US-05/01-eligible-invitees
-- tapOn: "View Jonas Weber's profile"
+- tapOn:
+    id: invite-candidate-profile-jonas
 - scrollUntilVisible:
     element:
       id: invite-personal-note
     direction: DOWN
 - tapOn:
     id: invite-personal-note
+- eraseText: 100
 - inputText: Join us for a friendly game
 - hideKeyboard
 - assertVisible: Join us for a friendly game

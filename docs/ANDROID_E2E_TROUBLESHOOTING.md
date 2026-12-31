@@ -43,6 +43,18 @@ The host installs both APKs, clears the target **before** instrumentation starts
 
 ## Known failure modes and controls
 
+### A successful tap opens Android Home or Recents
+
+In [Android E2E #82](https://github.com/charifmahmoudi/Invite-someone-app/actions/runs/52865976946), sign-in passed, but tapping People opened the launcher and tapping You opened Recents. The app's tab targets were at y=2307 on a 2400-pixel display. The same system area covered Create & invite people. A successful Maestro tap means the input was dispatched, not that the app received it.
+
+1. Compare the last `Tapping at` entry in the flow's Maestro log with the failure screenshot. If the system UI received it, do not increase the assertion timeout or disable system navigation.
+2. Keep the tab bar's height and bottom padding in sync with the device inset. Tab screens end at the bar; standalone scroll screens apply the bottom inset to the viewport itself. Padding at the end of the scroll content alone does not protect partially scrolled controls.
+3. The native sign-in test now taps People, Invites, You and Plans and checks each destination before a screenshot can be published. Review the resulting Plans image for readable tab labels above the system controls. Confirm the US-04 submit action and US-09 attendee row on the same commit.
+
+### Invitation note contains two messages
+
+US-05 starts with an editable suggestion. Clear that text before entering the personal note. Confirm the exact replacement before sending; a substring match can hide a second message.
+
 ### Repository tree or lockfile corruption
 
 `npm ci` requires a valid UTF-8 `package.json` and `package-lock.json`. A malformed blob can appear present in GitHub while behaving like a missing or binary file on the runner. Verify both files from the PR ref and parse the lockfile as JSON before rerunning E2E.

@@ -46,6 +46,12 @@ name: US-03 people search and recommendation reasons
 - assertVisible:
     id: profile-card-profile-jonas
 - takeScreenshot: evidence/US-03/01-people-search
+- scrollUntilVisible:
+    element:
+      id: profile-card-profile-jonas
+    direction: DOWN
+- assertVisible: "View Jonas Weber's profile, 2 shared interests, About [0-9]+ km away"
+- takeScreenshot: evidence/US-03/02-recommendation-reasons
 - tapOn:
     id: profile-card-profile-jonas
 - assertVisible: Jonas Weber

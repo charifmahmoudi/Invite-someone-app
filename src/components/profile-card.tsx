@@ -24,9 +24,16 @@ export function ProfileCard({
   selected,
   testID,
 }: ProfileCardProps) {
+  const action =
+    selected === undefined
+      ? `View ${profile.name}'s profile`
+      : `${selected ? 'Deselect' : 'Select'} ${profile.name} for this invitation`;
+  const hint =
+    selected === undefined ? 'View profile and invite' : selected ? 'Selected' : 'Select to invite';
+
   return (
     <PressableScale
-      accessibilityLabel={`View ${profile.name}'s profile`}
+      accessibilityLabel={[action, ...reasons].join(', ')}
       accessibilityState={{ selected }}
       onPress={onPress}
       testID={testID}
@@ -61,7 +68,7 @@ export function ProfileCard({
       </View>
       <View style={styles.inviteHint}>
         <AppIcon name="send" size={16} color={palette.primaryDark} />
-        <Text style={styles.inviteHintText}>View profile and invite</Text>
+        <Text style={styles.inviteHintText}>{hint}</Text>
       </View>
     </PressableScale>
   );

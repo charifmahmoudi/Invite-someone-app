@@ -45,9 +45,11 @@ name: US-10 first-meeting safety guidance
 - assertVisible: 'Meet in public for first-time plans.*'
 - takeScreenshot: evidence/US-10/01-invitation-safety
 - scrollUntilVisible:
-    element: '(?s).*Canal walk & coffee.*'
+    element:
+      id: invitation-card-invite-walk-me
     direction: UP
-- tapOn: '(?s).*Canal walk & coffee.*'
+- tapOn:
+    id: invitation-card-invite-walk-me
 - scrollUntilVisible:
     element:
       id: activity-safety-guidance

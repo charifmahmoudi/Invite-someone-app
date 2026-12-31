@@ -80,6 +80,8 @@ export default function InvitationsScreen() {
             return (
               <View key={invitation.id} style={styles.card}>
                 <PressableScale
+                  accessibilityLabel={`${person.name}, ${activity.title}, ${formatActivityDate(activity.startAt)}, ${invitation.status}`}
+                  testID={`invitation-card-${invitation.id}`}
                   onPress={() =>
                     router.push({ pathname: '/activity/[id]', params: { id: activity.id } })
                   }
@@ -117,7 +119,11 @@ export default function InvitationsScreen() {
                       />
                     </View>
                     <View style={styles.actionButton}>
-                      <Button label="I’m in" onPress={() => void respond(invitation, 'accepted')} />
+                      <Button
+                        label="I’m in"
+                        testID={`invitation-accept-${invitation.id}`}
+                        onPress={() => void respond(invitation, 'accepted')}
+                      />
                     </View>
                   </View>
                 ) : null}
@@ -125,6 +131,7 @@ export default function InvitationsScreen() {
                 {invitation.status === 'pending' && segment === 'sent' ? (
                   <Button
                     label="Cancel invitation"
+                    testID={`invitation-cancel-${invitation.id}`}
                     onPress={() => void respond(invitation, 'cancelled')}
                     variant="ghost"
                   />

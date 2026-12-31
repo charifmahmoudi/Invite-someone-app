@@ -198,6 +198,7 @@ export default function ActivityDetailsScreen() {
             {attendees.map((profile) => (
               <PressableScale
                 key={profile.id}
+                  testID={`activity-attendee-${profile.id}`}
                 onPress={() =>
                   profile.id === userId
                     ? router.push('/(tabs)/profile')

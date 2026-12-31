@@ -43,9 +43,11 @@ name: US-09 activity host and attendee trust context
 - assertVisible: '(?s).*% reliable · [0-9]+ plans.*'
 - takeScreenshot: evidence/US-09/01-activity-trust
 - scrollUntilVisible:
-    element: '(?s).*Jonas Weber.*'
+    element:
+      id: activity-attendee-profile-jonas
     direction: DOWN
-- tapOn: '(?s).*Jonas Weber.*'
+- tapOn:
+    id: activity-attendee-profile-jonas
 - assertVisible:
     id: person-profile-summary
 - assertVisible: Jonas Weber

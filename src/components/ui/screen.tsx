@@ -20,10 +20,11 @@ interface ScreenProps {
   testID?: string;
 }
 
+// Tab screens stop at the tab bar, which already owns the bottom inset.
 export function Screen({ children, style, edges = ['top', 'left', 'right'], testID }: ScreenProps) {
   return (
     <SafeAreaView edges={edges} style={[styles.safeArea, style]} testID={testID}>
-      <View style={styles.content}>{children}</View>
+      <View style={[styles.content, styles.flex]}>{children}</View>
     </SafeAreaView>
   );
 }
@@ -34,10 +35,12 @@ interface ScrollScreenProps extends ScreenProps {
   refreshControl?: ScrollViewProps['refreshControl'];
 }
 
+// Standalone forms and details have no tab bar. Protect the scroll viewport
+// itself so even partially scrolled controls cannot sit under system buttons.
 export function ScrollScreen({
   children,
   style,
-  edges = ['top', 'left', 'right'],
+  edges = ['top', 'left', 'right', 'bottom'],
   contentContainerStyle,
   keyboardAware = false,
   refreshControl,

@@ -69,6 +69,11 @@ name: US-02 profile editing and session lifecycle
     id: profile-edit-name
 - eraseText
 - inputText: Alex Verified
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: profile-edit-headline
+    direction: DOWN
 - tapOn:
     id: profile-edit-headline
 - eraseText
