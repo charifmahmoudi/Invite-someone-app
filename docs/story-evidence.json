@@ -146,7 +146,7 @@
           "id": "US-04-AC-02",
           "testLayers": ["unit", "api", "e2e"],
           "implementationRefs": ["src/app/create.tsx", "server/src/app.ts"],
-          "testRefs": ["src/__tests__/app-reducer.test.ts"],
+          "testRefs": ["src/__tests__/app-reducer.test.ts", "server/src/__tests__/api.integration.ts"],
           "e2eFlow": ".maestro/activities/activity-creation.yaml",
           "screenshots": [
             "evidence/US-04/02-activity-form.png",
@@ -183,7 +183,7 @@
           "id": "US-05-AC-02",
           "testLayers": ["unit", "api", "e2e"],
           "implementationRefs": ["src/app/invite/[activityId].tsx", "server/src/app.ts"],
-          "testRefs": ["src/__tests__/app-reducer.test.ts"],
+          "testRefs": ["src/__tests__/app-reducer.test.ts", "server/src/__tests__/api.integration.ts"],
           "e2eFlow": ".maestro/invitations/invite-send.yaml",
           "screenshots": [
             "evidence/US-05/02-invitation-note.png",
@@ -303,8 +303,8 @@
           "id": "US-08-AC-02",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["src/state/app-context.tsx", "src/data/mongodb-api.ts"],
-          "testRefs": [],
-          "e2eFlow": null,
+          "testRefs": ["server/src/__tests__/api.integration.ts"],
+          "e2eFlow": ".maestro/safety/saved-activities.yaml",
           "screenshots": ["evidence/US-08/03-save-error.png"],
           "manualAnchor": "us-08--save-an-activity"
         }
@@ -324,7 +324,7 @@
           "id": "US-09-AC-01",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["src/app/activity/[id].tsx", "src/app/person/[id].tsx"],
-          "testRefs": [],
+          "testRefs": ["server/src/__tests__/api.integration.ts"],
           "e2eFlow": ".maestro/activities/activity-trust.yaml",
           "screenshots": [
             "evidence/US-09/01-activity-trust.png",
@@ -337,7 +337,7 @@
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["server/src/app.ts", "src/app/activity/[id].tsx"],
           "testRefs": ["server/src/__tests__/api.integration.ts"],
-          "e2eFlow": null,
+          "e2eFlow": ".maestro/activities/activity-trust.yaml",
           "screenshots": ["evidence/US-09/03-restricted-activity.png"],
           "manualAnchor": "us-09--review-hosts-and-attendees"
         }

@@ -40,6 +40,13 @@ name: US-08 saved activity persistence
 - takeScreenshot: evidence/US-08/01-activity-unsaved
 - tapOn:
     id: activity-save-toggle
+- assertVisible: Could not save activity
+- assertVisible: 'Check your connection and tap the bookmark again[.]'
+- takeScreenshot: evidence/US-08/03-save-error
+- tapOn: '(?i)OK'
+- assertVisible: Save activity
+- tapOn:
+    id: activity-save-toggle
 - assertVisible: Remove from saved activities
 - stopApp
 - launchApp

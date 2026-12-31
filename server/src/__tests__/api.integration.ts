@@ -6,6 +6,7 @@ import { createApp } from '../app';
 import { issueAccessToken } from '../auth';
 import { closeDatabase, getCollections } from '../database';
 import { resetE2EFixtures } from '../e2e-fixtures';
+import { createSaveFailureApp } from './save-failure-app';
 
 describe('MongoDB-backed Invite API', () => {
   let server: Server;
@@ -93,6 +94,79 @@ describe('MongoDB-backed Invite API', () => {
     assert.ok(!unrelated.activities.some((activity) => activity.id === 'activity-dumplings'));
   });
 
+  it('US-09 exposes the restricted plan only to its host and attendees', async () => {
+    const load = async (userId: string) => {
+      const response = await request('/v1/data', {}, userId);
+      assert.equal(response.status, 200);
+      const data = (await response.json()) as {
+        activities: { id: string; hostId: string; attendeeIds: string[] }[];
+      };
+      return data.activities.find((activity) => activity.id === 'activity-restricted');
+    };
+    const hosted = await load('profile-maya');
+    assert.equal(hosted?.hostId, 'profile-maya');
+    assert.deepEqual(hosted?.attendeeIds, ['profile-maya', 'profile-jonas']);
+    assert.deepEqual(await load('profile-jonas'), hosted);
+    assert.equal(await load('profile-me'), undefined);
+    const save = await request(
+      '/v1/saved-activities/activity-restricted',
+      { method: 'PUT' },
+      'profile-me',
+    );
+    assert.equal(save.status, 403);
+  });
+
+  it('US-04 creates a single plan with the authenticated member as its first attendee', async () => {
+    const draft = {
+      title: 'Sunday coffee circle',
+      description: 'Meet for a relaxed coffee and a short walk',
+      startAt: new Date(Date.now() + 86_400_000).toISOString(),
+      location: 'Museum cafe',
+      city: 'Berlin',
+      category: 'Coffee',
+      capacity: 5,
+      visibility: 'community',
+      vibe: 'Easygoing',
+    };
+    const response = await request(
+      '/v1/activities',
+      { method: 'POST', body: JSON.stringify(draft) },
+      'profile-me',
+    );
+    assert.equal(response.status, 201);
+    const created = (await response.json()) as { id: string };
+    const { activities } = await getCollections();
+    const plan = await activities.findOne({ _id: created.id });
+    assert.equal(plan?.hostId, 'profile-me');
+    assert.deepEqual(plan?.attendeeIds, ['profile-me']);
+    assert.equal(plan?.visibility, draft.visibility);
+    assert.equal(await activities.countDocuments({ title: draft.title }), 1);
+  });
+
+  it('US-05 keeps a single pending invitation with the original note on repeat send', async () => {
+    const invitation = {
+      activityId: 'activity-games',
+      receiverId: 'profile-jonas',
+      message: 'Join us for a friendly game',
+    };
+    const send = (message: string) =>
+      request(
+        '/v1/invitations',
+        { method: 'POST', body: JSON.stringify({ invitations: [{ ...invitation, message }] }) },
+        'profile-me',
+      );
+    assert.equal((await send(invitation.message)).status, 201);
+    const repeated = await send('A second note');
+    assert.equal(repeated.status, 200);
+    assert.deepEqual(await repeated.json(), []);
+    const { invitations } = await getCollections();
+    const sent = await invitations.find({ activeKey: 'activity-games:profile-jonas' }).toArray();
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].senderId, 'profile-me');
+    assert.equal(sent[0].message, invitation.message);
+    assert.equal(sent[0].status, 'pending');
+  });
+
   it('enforces host and receiver invitation permissions', async () => {
     const unauthorizedInvite = await request(
       '/v1/invitations',
@@ -150,6 +224,36 @@ describe('MongoDB-backed Invite API', () => {
     ]);
     assert.deepEqual(responses.map((response) => response.status).sort(), [204, 409]);
     assert.equal((await activities.findOne({ _id: 'activity-run' }))?.attendeeIds.length, 3);
+  });
+
+  it('US-08 leaves the bookmark unchanged on a 503 and saves exactly once on retry', async () => {
+    const isolated = createSaveFailureApp().listen(0, '127.0.0.1');
+    try {
+      await new Promise<void>((resolve, reject) => {
+        isolated.once('listening', resolve);
+        isolated.once('error', reject);
+      });
+      const address = isolated.address();
+      assert.ok(address && typeof address !== 'string');
+      const endpoint = `http://127.0.0.1:${address.port}/v1/saved-activities/activity-games`;
+      const save = async () => {
+        const response = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { authorization: `Bearer ${tokens['profile-me']}` },
+        });
+        await response.text();
+        return response.status;
+      };
+      const { savedActivities } = await getCollections();
+      const filter = { userId: 'profile-me', activityId: 'activity-games' };
+      assert.equal(await save(), 503);
+      assert.equal(await savedActivities.countDocuments(filter), 0);
+      assert.equal(await save(), 204);
+      assert.equal(await save(), 204);
+      assert.equal(await savedActivities.countDocuments(filter), 1);
+    } finally {
+      await new Promise<void>((resolve) => isolated.close(() => resolve()));
+    }
   });
 
   it('keeps saved activities private to the authenticated member', async () => {

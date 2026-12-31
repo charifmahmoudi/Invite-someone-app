@@ -55,6 +55,10 @@ In [Android E2E #82](https://github.com/charifmahmoudi/Invite-someone-app/action
 
 US-05 starts with an editable suggestion. Clear that text before entering the personal note. Confirm the exact replacement before sending; a substring match can hide a second message.
 
+### Expected failure versus a failed test
+
+The [fixture guide](E2E_FIXTURES.md) describes two deliberate negative cases. US-08 injects one HTTP 503 and must show a retry instruction without filling the bookmark. The retry must persist across a cold start. US-09 opens an existing invite-only activity as an unrelated member. A generic unavailable message is expected; a title, venue or guest list is a failure. The API test separately checks the host and attendee can see the plan, so a missing fixture cannot stand in for authorization.
+
 ### Repository tree or lockfile corruption
 
 `npm ci` requires a valid UTF-8 `package.json` and `package-lock.json`. A malformed blob can appear present in GitHub while behaving like a missing or binary file on the runner. Verify both files from the PR ref and parse the lockfile as JSON before rerunning E2E.
@@ -102,10 +106,10 @@ bash scripts/test-android-runners.sh
 
 The runner checks simulate ADB and Maestro success and failure modes without a device. They are not E2E acceptance tests.
 
-For a local Maestro run, start the isolated API and MongoDB fixture environment, build the APK with `EXPO_PUBLIC_API_URL=http://127.0.0.1:4000`, create the reverse tunnel, install the APK, and invoke:
+For a local Maestro run, start the isolated API and MongoDB fixture environment, build the APK with `EXPO_PUBLIC_API_URL=http://127.0.0.1:4000`, create the reverse tunnel, install the APK, and select one flow. US-08 requires the dedicated test entry point above.
 
 ```bash
-bash scripts/run-maestro-flows.sh
+MAESTRO_FLOW=.maestro/auth/sign-in-internal.yaml bash scripts/run-maestro-flows.sh
 ```
 
 For native reproduction, use only a disposable emulator with the isolated API and freshly reset fixtures. Place the paired APKs in `android-e2e/app-release.apk` and `android-e2e/test.apk`, then run `bash e2e/android-native/run-us01.sh`. The script clears the app on the selected emulator (default `emulator-5554`).

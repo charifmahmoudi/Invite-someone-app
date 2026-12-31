@@ -160,7 +160,11 @@ jobs:
           exit 1
       - name: Start isolated Invite API
         run: |
-          npm run server:start > /tmp/invite-e2e-api.log 2>&1 &
+          if [[ "$MAESTRO_FLOW" == .maestro/safety/saved-activities.yaml ]]; then
+            ./node_modules/.bin/tsx server/src/__tests__/start-save-failure-api.ts > /tmp/invite-e2e-api.log 2>&1 &
+          else
+            npm run server:start > /tmp/invite-e2e-api.log 2>&1 &
+          fi
           server_pid=$!
           for attempt in {1..90}; do
             kill -0 "$server_pid" 2>/dev/null || break

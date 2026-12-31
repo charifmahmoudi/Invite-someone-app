@@ -66,4 +66,18 @@ name: US-05 recommended invitees and personal note
 - tapOn:
     id: invite-send-submit
 - assertVisible: Invitations sent
+- tapOn: '(?i)View activity'
+- assertVisible: Low-stakes game night
+# Reopen the authenticated app to check the server's persisted invitation.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'What sounds good[?]'
+    timeout: 60000
+- tapOn:
+    id: tab-invites
+- assertVisible: Invitations
+- tapOn: Sent
+- assertVisible: '(?is).*Jonas Weber.*Low-stakes game night.*pending.*'
+- assertVisible: '“Join us for a friendly game”'
 - takeScreenshot: evidence/US-05/03-sent-invitation

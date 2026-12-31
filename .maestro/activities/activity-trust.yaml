@@ -52,3 +52,12 @@ name: US-09 activity host and attendee trust context
     id: person-profile-summary
 - assertVisible: Jonas Weber
 - takeScreenshot: evidence/US-09/02-attendee-profile
+- openLink: 'invite://activity/activity-restricted'
+- extendedWaitUntil:
+    visible: 'This activity is no longer available[.]'
+    timeout: 15000
+- assertNotVisible: Private studio evening
+- assertNotVisible: Studio meeting room
+- assertNotVisible: Who’s going
+- assertNotVisible: Jonas Weber
+- takeScreenshot: evidence/US-09/03-restricted-activity

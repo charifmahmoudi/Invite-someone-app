@@ -25,7 +25,7 @@ export type AppAction =
       respondedAt: string;
     }
   | { type: 'join-activity'; activityId: string; userId: string }
-  | { type: 'toggle-saved'; activityId: string };
+  | { type: 'set-saved'; activityId: string; userId: string; saved: boolean };
 
 export const createInitialState = (data: AppData): AppState => ({
   ...data,
@@ -139,12 +139,13 @@ export const appReducer = (state: AppState, action: AppAction): AppState => {
         busy: false,
         error: null,
       };
-    case 'toggle-saved':
+    case 'set-saved':
+      if (state.session?.userId !== action.userId) return state;
       return {
         ...state,
-        savedActivityIds: state.savedActivityIds.includes(action.activityId)
-          ? state.savedActivityIds.filter((id) => id !== action.activityId)
-          : [...state.savedActivityIds, action.activityId],
+        savedActivityIds: action.saved
+          ? addUnique(state.savedActivityIds, action.activityId)
+          : state.savedActivityIds.filter((id) => id !== action.activityId),
       };
     default:
       return state;

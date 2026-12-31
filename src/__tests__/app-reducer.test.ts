@@ -93,11 +93,26 @@ describe('core user story state transitions', () => {
     expect(attendees.filter((id) => id === DEMO_USER_ID)).toHaveLength(1);
   });
 
-  it('US-08 saves and unsaves an activity', () => {
-    const state = readyState();
-    const saved = appReducer(state, { type: 'toggle-saved', activityId: 'activity-walk' });
+  const save = {
+    type: 'set-saved' as const,
+    activityId: 'activity-walk',
+    userId: DEMO_USER_ID,
+    saved: true,
+  };
+
+  it('US-08 applies each confirmed bookmark state idempotently', () => {
+    const saved = appReducer(readyState(), save);
     expect(saved.savedActivityIds).toContain('activity-walk');
-    const unsaved = appReducer(saved, { type: 'toggle-saved', activityId: 'activity-walk' });
+    expect(appReducer(saved, save)).toEqual(saved);
+    const unsaved = appReducer(saved, { ...save, saved: false });
     expect(unsaved.savedActivityIds).not.toContain('activity-walk');
+    expect(appReducer(unsaved, { ...save, saved: false })).toEqual(unsaved);
+  });
+
+  it('US-08 ignores a late bookmark response after sign-out or a member change', () => {
+    const state = readyState();
+    expect(appReducer(state, { ...save, userId: 'profile-maya' })).toBe(state);
+    const signedOut = appReducer(state, { type: 'end-session' });
+    expect(appReducer(signedOut, save)).toBe(signedOut);
   });
 });
