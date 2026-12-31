@@ -45,18 +45,19 @@ export const scoreProfileForActivity = (
   return { profile, score, reasons };
 };
 
+export const canInviteToActivity = (activity: Activity, profileId: string): boolean =>
+  profileId !== activity.hostId &&
+  activity.attendeeIds.length < activity.capacity &&
+  !activity.attendeeIds.includes(profileId) &&
+  !activity.invitedIds.includes(profileId);
+
 export const recommendProfiles = (
   profiles: Profile[],
   activity: Activity,
   host: Profile,
 ): MatchResult[] =>
   profiles
-    .filter(
-      (profile) =>
-        profile.id !== host.id &&
-        !activity.attendeeIds.includes(profile.id) &&
-        !activity.invitedIds.includes(profile.id),
-    )
+    .filter((profile) => canInviteToActivity(activity, profile.id))
     .map((profile) => scoreProfileForActivity(profile, activity, host))
     .sort(
       (left, right) =>

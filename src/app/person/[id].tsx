@@ -10,6 +10,7 @@ import { Pill } from '@/components/ui/chip';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { ScrollScreen } from '@/components/ui/screen';
 import { palette, radius, shadow, spacing, typography } from '@/constants/theme';
+import { canInviteToActivity } from '@/domain/matching';
 import { useApp, useCurrentProfile } from '@/state/app-context';
 
 export default function PersonDetailsScreen() {
@@ -43,7 +44,7 @@ export default function PersonDetailsScreen() {
     (activity) =>
       activity.hostId === state.session?.userId &&
       new Date(activity.startAt).getTime() > referenceTime &&
-      !activity.invitedIds.includes(profile.id),
+      canInviteToActivity(activity, profile.id),
   );
 
   const invite = (activityId: string) => {

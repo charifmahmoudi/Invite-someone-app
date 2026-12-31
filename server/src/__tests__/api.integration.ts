@@ -190,6 +190,43 @@ describe('MongoDB-backed Invite API', () => {
     assert.equal(unauthorizedDecision.status, 403);
   });
 
+  it('US-06 allows only one of a competing cancellation and decline', async () => {
+    const decide = (status: 'cancelled' | 'declined', actor: string) =>
+      request(
+        '/v1/invitations/invite-walk-me',
+        { method: 'PATCH', body: JSON.stringify({ status }) },
+        actor,
+      );
+    assert.equal((await decide('cancelled', 'profile-me')).status, 403);
+    assert.equal((await decide('declined', 'profile-maya')).status, 403);
+    const [cancel, decline] = await Promise.all([
+      decide('cancelled', 'profile-maya'),
+      decide('declined', 'profile-me'),
+    ]);
+    assert.deepEqual([cancel.status, decline.status].sort(), [204, 409]);
+    const { invitations, activities } = await getCollections();
+    const invitation = await invitations.findOne({ _id: 'invite-walk-me' });
+    const activity = await activities.findOne({ _id: 'activity-walk' });
+    assert.equal(invitation?.status, cancel.status === 204 ? 'cancelled' : 'declined');
+    assert.equal(activity?.attendeeIds.includes('profile-me'), false);
+  });
+
+  it('US-13 rejects invitations to the host or an existing attendee', async () => {
+    const invite = (receiverId: string) =>
+      request(
+        '/v1/invitations',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            invitations: [{ activityId: 'activity-games', receiverId, message: 'Join us?' }],
+          }),
+        },
+        'profile-me',
+      );
+    assert.equal((await invite('profile-me')).status, 400);
+    assert.equal((await invite('profile-emma')).status, 409);
+  });
+
   it('accepts an invitation transactionally and only once', async () => {
     const responses = await Promise.all([
       request(

@@ -53,7 +53,20 @@ name: US-13 profile trust context and invitation eligibility
     element: Invite to one of my plans
     direction: DOWN
 - assertVisible: Invite to one of my plans
+- scrollUntilVisible:
+    element: Low-stakes game night
+    direction: DOWN
+- assertVisible: Invite
 - back
+- scrollUntilVisible:
+    element:
+      id: people-search
+    direction: UP
+- tapOn:
+    id: people-search
+- inputText: Sofia
+- hideKeyboard
+- assertVisible: 1 person
 - scrollUntilVisible:
     element:
       id: profile-card-profile-sofia
@@ -66,4 +79,5 @@ name: US-13 profile trust context and invitation eligibility
     element: Create a plan first, then send a thoughtful invitation.
     direction: DOWN
 - assertVisible: Create a plan first, then send a thoughtful invitation.
+- assertNotVisible: Low-stakes game night
 - takeScreenshot: evidence/US-13/03-invite-unavailable

@@ -482,13 +482,16 @@ export const createApp = () => {
       if (invitation.senderId !== userId) {
         throw new HttpError(403, 'Only the sender can cancel this invitation.');
       }
-      await invitations.updateOne(
+      const cancelled = await invitations.updateOne(
         { _id: invitation._id, status: 'pending' },
         {
           $set: { status, respondedAt: new Date().toISOString() },
           $unset: { activeKey: '' },
         },
       );
+      if (cancelled.modifiedCount !== 1) {
+        throw new HttpError(409, 'This invitation was already answered.');
+      }
       response.status(204).end();
       return;
     }
@@ -498,10 +501,13 @@ export const createApp = () => {
     }
     const respondedAt = new Date().toISOString();
     if (status === 'declined') {
-      await invitations.updateOne(
+      const declined = await invitations.updateOne(
         { _id: invitation._id, status: 'pending' },
         { $set: { status, respondedAt } },
       );
+      if (declined.modifiedCount !== 1) {
+        throw new HttpError(409, 'This invitation was already answered.');
+      }
       response.status(204).end();
       return;
     }
