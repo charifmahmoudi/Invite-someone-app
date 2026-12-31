@@ -45,7 +45,9 @@ name: US-07 community activity joining
 - tapOn: '(?i)OK'
 - assertNotVisible: Join this activity
 - scrollUntilVisible:
-    element: You’re going
+    element: Conversational pace run
     direction: UP
+- waitForAnimationToEnd
+- assertVisible: Conversational pace run
 - assertVisible: You’re going
 - takeScreenshot: evidence/US-07/02-join-unavailable

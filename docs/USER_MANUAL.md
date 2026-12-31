@@ -83,7 +83,7 @@ Switch from **List** to **Map** to see the same search in a geographic view. Tap
 
 **Status:** Evidence pending. Screenshots: `evidence/US-04/`.
 
-1. Open **Plans → Create**. Choose a specific title such as “Sunday coffee circle” and describe what people will do. Use at least four characters for the title and twenty for the description.
+1. Open **Plans → Create**. Choose a specific title such as “Neighborhood coffee circle” and describe what people will do. Use at least four characters for the title and twenty for the description.
 2. Choose a category, a future date and time, a meeting place and the city. Set the group size from 2 to 30, including yourself, and select a vibe.
 3. Choose **Community** for a plan people can discover and join, or **Invite-only** to limit access. Check the details before tapping **Create & invite people**.
 

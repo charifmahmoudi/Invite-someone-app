@@ -48,7 +48,7 @@ name: US-04 activity validation and creation form
     direction: UP
 - tapOn:
     id: activity-create-title
-- inputText: Sunday coffee circle
+- inputText: Neighborhood coffee circle
 - hideKeyboard
 - scrollUntilVisible:
     element:
@@ -81,11 +81,11 @@ name: US-04 activity validation and creation form
 - extendedWaitUntil:
     visible: 'Who might enjoy this[?]'
     timeout: 30000
-- assertVisible: Sunday coffee circle
+- assertVisible: Neighborhood coffee circle
 - scrollUntilVisible:
     element: Skip for now
     direction: DOWN
 - tapOn: Skip for now
-- assertVisible: Sunday coffee circle
+- assertVisible: Neighborhood coffee circle
 - assertVisible: You’re hosting this plan
 - takeScreenshot: evidence/US-04/03-created-activity

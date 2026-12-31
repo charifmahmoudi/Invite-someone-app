@@ -118,7 +118,7 @@ describe('MongoDB-backed Invite API', () => {
 
   it('US-04 creates a single plan with the authenticated member as its first attendee', async () => {
     const draft = {
-      title: 'Sunday coffee circle',
+      title: 'Neighborhood coffee circle',
       description: 'Meet for a relaxed coffee and a short walk',
       startAt: new Date(Date.now() + 86_400_000).toISOString(),
       location: 'Museum cafe',

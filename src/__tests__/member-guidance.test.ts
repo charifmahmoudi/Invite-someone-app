@@ -18,16 +18,20 @@ describe('First meetings and member identity', () => {
 
   it('US-13 shows initials when a photo is absent or fails to load', async () => {
     const profile = { name: 'Jonas Weber', initials: 'JW', avatarColor: '#597B57' };
+    // The labelled wrapper is accessible. Its decorative image is intentionally hidden.
+    const photoOptions = { includeHiddenElements: true };
     const view = await render(createElement(Avatar, { profile, testID: 'avatar' }));
     expect(screen.getByText('JW')).toBeTruthy();
-    expect(screen.queryByTestId('avatar-photo')).toBeNull();
+    expect(screen.queryByTestId('avatar-photo', photoOptions)).toBeNull();
 
     const avatarUrl = 'https://images.invalid/jonas.png';
-    await view.rerender(createElement(Avatar, { profile: { ...profile, avatarUrl }, testID: 'avatar' }));
-    const image = screen.getByTestId('avatar-photo');
+    await view.rerender(
+      createElement(Avatar, { profile: { ...profile, avatarUrl }, testID: 'avatar' }),
+    );
+    const image = screen.getByTestId('avatar-photo', photoOptions);
     expect(image.props.source).toEqual({ uri: avatarUrl });
     await fireEvent(image, 'error', { nativeEvent: { error: 'Unavailable' } });
-    expect(screen.queryByTestId('avatar-photo')).toBeNull();
+    expect(screen.queryByTestId('avatar-photo', photoOptions)).toBeNull();
     expect(screen.getByText('JW')).toBeTruthy();
   });
 });
