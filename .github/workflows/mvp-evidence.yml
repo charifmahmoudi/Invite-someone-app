@@ -59,7 +59,10 @@ jobs:
         with:
           node-version: 22.13
       - name: Install document tooling
-        run: sudo apt-get update && sudo apt-get install --yes pandoc wkhtmltopdf
+        run: |
+          google-chrome --version
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends pandoc poppler-utils
       - name: Validate evidence contract
         run: node scripts/validate-mvp-evidence.mjs
       - name: Build versioned HTML and PDF manual

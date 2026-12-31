@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { delimiter, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const args = new Map();
 for (let index = 2; index < process.argv.length; index += 2) {
@@ -89,13 +91,26 @@ try {
     if (!src.startsWith('data:image/')) throw new Error('Manual image was not embedded.');
   }
   if (!htmlOnly) {
-    execFileSync(
-      'wkhtmltopdf',
-      ['--enable-local-file-access', '--outline', htmlOutput, pdfOutput],
-      {
-        stdio: 'inherit',
-      },
-    );
+    const profile = mkdtempSync(resolve(tmpdir(), 'invite-manual-'));
+    try {
+      rmSync(pdfOutput, { force: true });
+      execFileSync(process.env.CHROME_BIN || 'google-chrome', [
+        '--headless',
+        '--disable-background-networking',
+        '--disable-extensions',
+        '--no-pdf-header-footer',
+        `--user-data-dir=${profile}`,
+        `--print-to-pdf=${pdfOutput}`,
+        pathToFileURL(htmlOutput).href,
+      ], { timeout: 60_000 });
+      const printed = execFileSync('pdftotext', [pdfOutput, '-'], { encoding: 'utf8' })
+        .replace(/\s+/g, '');
+      for (const expected of [commit, run, ...manifest.stories.map((story) => story.id)]) {
+        if (!printed.includes(expected)) throw new Error(`Missing PDF content: ${expected}`);
+      }
+    } finally {
+      rmSync(profile, { recursive: true, force: true });
+    }
   }
 } finally {
   rmSync(temporarySource, { force: true });
