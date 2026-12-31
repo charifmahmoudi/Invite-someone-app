@@ -45,15 +45,19 @@ const metadata = new Map([
 ]);
 const catalogueRef = /^[0-9a-f]{7,40}$/i.test(commit) ? commit : 'main';
 const catalogue = `https://github.com/charifmahmoudi/Invite-someone-app/blob/${catalogueRef}/docs/FEATURES.md`;
-const renderedSource = source.replaceAll('](./FEATURES.md)', `](${catalogue})`).replace(
-  /^\|[ \t]*(Version|Git commit|GitHub Actions run)[ \t]*\|[^|\n]*\|[ \t]*$/gm,
-  (_row, label) => {
-    if (!metadata.has(label)) throw new Error(`Duplicate metadata row: ${label}`);
-    const value = metadata.get(label);
-    metadata.delete(label);
-    return `| ${label} | ${value} |`;
-  },
-);
+// Pandoc supplies the document title. Use the story anchors in both formats.
+const renderedSource = source
+  .replace(/^# Invite MVP user manual\s*\n/, '')
+  .replaceAll('](./FEATURES.md)', `](${catalogue})`)
+  .replace(
+    /^\|[ \t]*(Version|Git commit|GitHub Actions run)[ \t]*\|[^|\n]*\|[ \t]*$/gm,
+    (_row, label) => {
+      if (!metadata.has(label)) throw new Error(`Duplicate metadata row: ${label}`);
+      const value = metadata.get(label);
+      metadata.delete(label);
+      return `| ${label} | ${value} |`;
+    },
+  );
 if (metadata.size) throw new Error(`Missing metadata: ${[...metadata.keys()].join(', ')}`);
 
 mkdirSync(outputDirectory, { recursive: true });
@@ -71,6 +75,7 @@ try {
     '--standalone',
     '--embed-resources',
     '--toc',
+    '--toc-depth=3',
     '--metadata',
     'title=Invite MVP user manual',
     '--css',
