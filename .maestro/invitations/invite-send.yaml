@@ -53,6 +53,7 @@ name: US-05 recommended invitees and personal note
     direction: DOWN
 - tapOn:
     id: invite-personal-note
+    point: "95%,85%"
 - eraseText: 100
 - inputText: Join us for a friendly game
 - hideKeyboard

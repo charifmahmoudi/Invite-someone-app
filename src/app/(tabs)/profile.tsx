@@ -15,10 +15,14 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { state, signOut, toggleSavedActivity } = useApp();
   const profile = useCurrentProfile();
+  const localProfile = state.session?.mode === 'demo' || state.session?.mode === 'local';
   const hosted = state.activities.filter((activity) => activity.hostId === profile?.id);
 
   const logout = () => {
-    Alert.alert('Sign out?', 'Your locally saved demo data will remain on this device.', [
+    const message = localProfile
+      ? 'Your locally saved profile will remain on this device.'
+      : 'You can sign in again to see your plans and invitations.';
+    Alert.alert('Sign out?', message, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Sign out',
@@ -64,7 +68,7 @@ export default function ProfileScreen() {
             <Text style={styles.headline}>{profile.headline}</Text>
             <Text style={styles.bio}>{profile.bio}</Text>
           </View>
-          {state.session?.mode !== 'supabase' ? (
+          {localProfile ? (
             <View style={styles.modeBadge}>
               <AppIcon name="info" color={palette.forest} size={16} />
               <Text style={styles.modeText}>

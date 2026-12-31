@@ -42,6 +42,8 @@ name: US-02 profile editing and session lifecycle
     visible:
       id: profile-summary
     timeout: 30000
+- assertNotVisible: Local preview profile
+- assertNotVisible: Demo profile
 - takeScreenshot: evidence/US-02/01-profile-before
 - tapOn:
     id: profile-edit
@@ -76,9 +78,11 @@ name: US-02 profile editing and session lifecycle
     direction: DOWN
 - tapOn:
     id: profile-edit-headline
-- eraseText
+    point: "98%,50%"
+- eraseText: 80
 - inputText: Coffee walks and kind local plans
 - hideKeyboard
+- assertVisible: Coffee walks and kind local plans
 - scrollUntilVisible:
     element:
       id: profile-edit-save
@@ -90,6 +94,8 @@ name: US-02 profile editing and session lifecycle
     timeout: 30000
 - assertVisible:
     id: profile-summary
+- assertVisible: Coffee walks and kind local plans
+- assertNotVisible: Local preview profile
 - takeScreenshot: evidence/US-02/02-profile-updated
 - scrollUntilVisible:
     element:

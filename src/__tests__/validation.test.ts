@@ -15,6 +15,14 @@ describe('profile and activity validation', () => {
     expect(signUpSchema.safeParse(validSignUp).success).toBe(true);
   });
 
+  it('US-01 rejects an invalid email even when the other fields are valid', () => {
+    const result = signUpSchema.safeParse({ ...validSignUp, email: 'invalid-email' });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe('Enter a valid email address.');
+    }
+  });
+
   it('US-01 rejects a weak password and incomplete preferences', () => {
     const result = signUpSchema.safeParse({
       ...validSignUp,
