@@ -1,0 +1,114 @@
+:root {
+  color-scheme: light;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: #19231e;
+  background: #f7f6f1;
+}
+
+body {
+  box-sizing: border-box;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 48px 64px 80px;
+  background: #ffffff;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  color: #244938;
+  line-height: 1.2;
+}
+
+h1 {
+  padding-bottom: 16px;
+  border-bottom: 4px solid #ee6548;
+}
+
+a { color: #285942; text-underline-offset: 2px; }
+#TOC { font-size: 0.95em; }
+#TOC ul { list-style: none; padding-left: 1em; }
+#TOC > ul { padding: 0; }
+#TOC > ul > li { font-weight: 600; margin-top: 0.35em; }
+#TOC ul ul { font-weight: 400; }
+
+h2 {
+  margin-top: 40px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #dbe3ef;
+}
+
+blockquote {
+  margin: 24px 0;
+  padding: 12px 18px;
+  border-left: 4px solid #315c4c;
+  background: #eff2ed;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border: 1px solid #dbe3ef;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #eff2ed;
+}
+
+img {
+  display: block;
+  max-width: 360px;
+  max-height: 720px;
+  margin: 20px auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 20px;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 18mm 17mm;
+    @bottom-left { content: 'Invite    /    User manual'; color: #53695b; font: 9pt sans-serif; }
+    @bottom-right { content: counter(page) '  /  ' counter(pages); color: #53695b; font: 9pt sans-serif; }
+  }
+
+  :root { background: #fff; print-color-adjust: exact; }
+  body {
+    max-width: none;
+    padding: 0;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  #TOC { break-after: page; font-size: 11pt; line-height: 1.55; }
+  #TOC > ul > li { margin-top: 0.65em; }
+  img { max-height: 152mm; width: auto; }
+  table, blockquote, li, p { break-inside: avoid; }
+  h2 { margin-top: 1.5em; }
+  h2,
+  h3,
+  h4,
+  h3 + p,
+  img {
+    break-after: avoid;
+  }
+}
