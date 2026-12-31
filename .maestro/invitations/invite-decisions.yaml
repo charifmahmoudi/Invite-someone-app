@@ -45,6 +45,19 @@ name: US-06 invitation decisions and cancellation
     element: '(?is).*Canal walk & coffee.*accepted.*'
     direction: DOWN
 - assertVisible: '(?is).*Canal walk & coffee.*accepted.*'
+- scrollUntilVisible:
+    element:
+      id: invitation-decline-invite-dumplings-me
+    direction: UP
+- tapOn:
+    id: invitation-decline-invite-dumplings-me
+- scrollUntilVisible:
+    element: '(?is).*Make dumplings together.*declined.*'
+    direction: DOWN
+- assertVisible: '(?is).*Make dumplings together.*declined.*'
+- assertVisible: '(?is).*Canal walk & coffee.*accepted.*'
+- assertNotVisible: I’m in
+- waitForAnimationToEnd
 - takeScreenshot: evidence/US-06/02-invitation-decision
 - scrollUntilVisible:
     element: Sent

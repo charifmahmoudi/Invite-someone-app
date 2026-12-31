@@ -53,6 +53,10 @@ In [Android E2E #82](https://github.com/charifmahmoudi/Invite-someone-app/action
 
 [Native run #9](https://github.com/charifmahmoudi/Invite-someone-app/actions/runs/52873311913) passed the four-tab round trip at `2c3a574`. Visual review of the [Plans capture](https://github.com/charifmahmoudi/Invite-someone-app/actions/runs/52873311913/artifacts/18293365697) confirmed all four labels and icons above the separate Android navigation controls. This time-limited artifact is a regression check, not Firebase onboarding or story acceptance.
 
+### A passing assertion leaves the subject outside the screenshot
+
+In [Android E2E #83](https://github.com/charifmahmoudi/Invite-someone-app/actions/runs/52873311985), the US-07 join job passed but the second capture showed only the lower edge of the confirmation banner. For US-09, the host and attendee count were readable but the next person to tap was below the fold. Scroll to a stable landmark beyond the subject, wait for scrolling to settle, then check the elements that must appear together. Reject clipped frames even when the job passes. Do not crop or substitute a diagnostic frame.
+
 ### Invitation note contains two messages
 
 US-05 starts with an editable suggestion. Clear that text before entering the personal note. Confirm the exact replacement before sending; a substring match can hide a second message.

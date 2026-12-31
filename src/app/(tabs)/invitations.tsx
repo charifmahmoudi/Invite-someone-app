@@ -114,6 +114,7 @@ export default function InvitationsScreen() {
                     <View style={styles.actionButton}>
                       <Button
                         label="Not this time"
+                        testID={`invitation-decline-${invitation.id}`}
                         onPress={() => void respond(invitation, 'declined')}
                         variant="outline"
                       />

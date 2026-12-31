@@ -229,7 +229,7 @@
           "id": "US-06-AC-02",
           "testLayers": ["api", "e2e"],
           "implementationRefs": ["src/app/(tabs)/invitations.tsx", "server/src/app.ts"],
-          "testRefs": ["server/src/__tests__/api.integration.ts"],
+          "testRefs": ["server/src/__tests__/api.integration.ts", "src/__tests__/app-reducer.test.ts"],
           "e2eFlow": ".maestro/invitations/invite-decisions.yaml",
           "screenshots": ["evidence/US-06/03-cancelled-invitation.png"],
           "manualAnchor": "us-06--accept-decline-or-cancel-an-invitation"

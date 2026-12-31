@@ -41,11 +41,16 @@ name: US-09 activity host and attendee trust context
 - assertVisible: Hosted by
 - assertVisible: Who’s going
 - assertVisible: '(?s).*% reliable · [0-9]+ plans.*'
-- takeScreenshot: evidence/US-09/01-activity-trust
 - scrollUntilVisible:
     element:
       id: activity-attendee-profile-jonas
     direction: DOWN
+- waitForAnimationToEnd
+- assertVisible: Hosted by
+- assertVisible: Who’s going
+- assertVisible:
+    id: activity-attendee-profile-jonas
+- takeScreenshot: evidence/US-09/01-activity-trust
 - tapOn:
     id: activity-attendee-profile-jonas
 - assertVisible:

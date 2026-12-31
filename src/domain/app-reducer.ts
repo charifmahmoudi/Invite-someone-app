@@ -110,7 +110,7 @@ export const appReducer = (state: AppState, action: AppAction): AppState => {
     }
     case 'respond-invitation': {
       const invitation = state.invitations.find((item) => item.id === action.invitationId);
-      if (!invitation) return state;
+      if (!invitation || invitation.status !== 'pending') return state;
 
       return {
         ...state,
@@ -119,11 +119,19 @@ export const appReducer = (state: AppState, action: AppAction): AppState => {
             ? { ...item, status: action.status, respondedAt: action.respondedAt }
             : item,
         ),
-        activities: state.activities.map((activity) =>
-          activity.id === invitation.activityId && action.status === 'accepted'
-            ? { ...activity, attendeeIds: addUnique(activity.attendeeIds, invitation.receiverId) }
-            : activity,
-        ),
+        activities: state.activities.map((activity) => {
+          if (activity.id !== invitation.activityId) return activity;
+          if (action.status === 'accepted') {
+            return { ...activity, attendeeIds: addUnique(activity.attendeeIds, invitation.receiverId) };
+          }
+          if (action.status === 'cancelled') {
+            return {
+              ...activity,
+              invitedIds: activity.invitedIds.filter((id) => id !== invitation.receiverId),
+            };
+          }
+          return activity;
+        }),
         busy: false,
         error: null,
       };

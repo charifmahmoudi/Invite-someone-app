@@ -66,6 +66,24 @@ describe('core user story state transitions', () => {
     expect(attendees.filter((id) => id === DEMO_USER_ID)).toHaveLength(1);
   });
 
+  it('US-06 releases a cancelled invitation without changing attendance or another invite', () => {
+    const state = readyState();
+    const cancel = {
+      type: 'respond-invitation',
+      invitationId: 'invite-games-nadia',
+      status: 'cancelled',
+      respondedAt: new Date().toISOString(),
+    } as const;
+    const next = appReducer(state, cancel);
+    const games = next.activities.find((item) => item.id === 'activity-games')!;
+    expect(games.invitedIds).toContain('profile-sofia');
+    expect(games.invitedIds).not.toContain('profile-nadia');
+    expect(games.attendeeIds).toEqual(
+      state.activities.find((item) => item.id === games.id)!.attendeeIds,
+    );
+    expect(appReducer(next, { ...cancel, status: 'accepted' })).toBe(next);
+  });
+
   it('US-06 does not add a declining invitee', () => {
     const next = appReducer(readyState(), {
       type: 'respond-invitation',
