@@ -7,8 +7,8 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #172033;
-  background: #f4f7fb;
+  color: #19231e;
+  background: #f7f6f1;
 }
 
 body {
@@ -23,14 +23,21 @@ body {
 h1,
 h2,
 h3 {
-  color: #172554;
+  color: #244938;
   line-height: 1.2;
 }
 
 h1 {
   padding-bottom: 16px;
-  border-bottom: 4px solid #4f46e5;
+  border-bottom: 4px solid #ee6548;
 }
+
+a { color: #285942; text-underline-offset: 2px; }
+#TOC { font-size: 0.95em; }
+#TOC ul { list-style: none; padding-left: 1em; }
+#TOC > ul { padding: 0; }
+#TOC > ul > li { font-weight: 600; margin-top: 0.35em; }
+#TOC ul ul { font-weight: 400; }
 
 h2 {
   margin-top: 40px;
@@ -41,8 +48,8 @@ h2 {
 blockquote {
   margin: 24px 0;
   padding: 12px 18px;
-  border-left: 4px solid #4f46e5;
-  background: #eef2ff;
+  border-left: 4px solid #315c4c;
+  background: #eff2ed;
 }
 
 table {
@@ -60,7 +67,7 @@ td {
 }
 
 th {
-  background: #eef2ff;
+  background: #eff2ed;
 }
 
 img {
@@ -77,13 +84,30 @@ code {
 }
 
 @media print {
-  body {
-    max-width: none;
-    padding: 24px;
+  @page {
+    size: A4;
+    margin: 16mm 18mm 17mm;
+    @bottom-left { content: 'Invite    /    User manual'; color: #53695b; font: 9pt sans-serif; }
+    @bottom-right { content: counter(page) '  /  ' counter(pages); color: #53695b; font: 9pt sans-serif; }
   }
 
+  :root { background: #fff; print-color-adjust: exact; }
+  body {
+    max-width: none;
+    padding: 0;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  #TOC { break-after: page; font-size: 11pt; line-height: 1.55; }
+  #TOC > ul > li { margin-top: 0.65em; }
+  img { max-height: 152mm; width: auto; }
+  table, blockquote, li, p { break-inside: avoid; }
+  h2 { margin-top: 1.5em; }
   h2,
   h3,
+  h4,
+  h3 + p,
   img {
     break-after: avoid;
   }
