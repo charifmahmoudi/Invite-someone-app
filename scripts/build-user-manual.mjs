@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { delimiter, resolve } from 'node:path';
 
 const args = new Map();
 for (let index = 2; index < process.argv.length; index += 2) {
@@ -36,16 +36,23 @@ if (missingScreenshots.length > 0) {
 }
 
 const version = release ? `MVP ${commit.slice(0, 7)}` : 'Development preview';
-const renderedSource = source
-  .replace('| Version             | Development', `| Version             | ${version}`)
-  .replace(
-    '| Git commit          | Populated by the release evidence workflow',
-    `| Git commit          | \`${commit}\``,
-  )
-  .replace(
-    '| GitHub Actions run  | Populated by the release evidence workflow',
-    `| GitHub Actions run  | \`${run}\``,
-  );
+const metadata = new Map([
+  ['Version', version],
+  ['Git commit', `\`${commit}\``],
+  ['GitHub Actions run', `\`${run}\``],
+]);
+const catalogueRef = /^[0-9a-f]{7,40}$/i.test(commit) ? commit : 'main';
+const catalogue = `https://github.com/charifmahmoudi/Invite-someone-app/blob/${catalogueRef}/docs/FEATURES.md`;
+const renderedSource = source.replaceAll('](./FEATURES.md)', `](${catalogue})`).replace(
+  /^\|[ \t]*(Version|Git commit|GitHub Actions run)[ \t]*\|[^|\n]*\|[ \t]*$/gm,
+  (_row, label) => {
+    if (!metadata.has(label)) throw new Error(`Duplicate metadata row: ${label}`);
+    const value = metadata.get(label);
+    metadata.delete(label);
+    return `| ${label} | ${value} |`;
+  },
+);
+if (metadata.size) throw new Error(`Missing metadata: ${[...metadata.keys()].join(', ')}`);
 
 mkdirSync(outputDirectory, { recursive: true });
 const temporarySource = resolve(outputDirectory, '.USER_MANUAL.rendered.md');
@@ -56,6 +63,9 @@ writeFileSync(temporarySource, renderedSource);
 try {
   execFileSync('pandoc', [
     temporarySource,
+    '--from=markdown+gfm_auto_identifiers',
+    '--resource-path',
+    [resolve('docs'), resolve('.')].join(delimiter),
     '--standalone',
     '--embed-resources',
     '--toc',
@@ -66,6 +76,18 @@ try {
     '--output',
     htmlOutput,
   ]);
+  const html = readFileSync(htmlOutput, 'utf8');
+  for (const story of manifest.stories) {
+    if (!html.includes(`id="${story.manualAnchor}"`)) {
+      throw new Error(`Missing manual heading: ${story.manualAnchor}`);
+    }
+  }
+  for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
+    if (!html.includes(`id="${target}"`)) throw new Error(`Broken manual link: #${target}`);
+  }
+  for (const [, src] of html.matchAll(/<img\b[^>]*\bsrc="([^"]*)"/gi)) {
+    if (!src.startsWith('data:image/')) throw new Error('Manual image was not embedded.');
+  }
   if (!htmlOnly) {
     execFileSync(
       'wkhtmltopdf',
