@@ -5,9 +5,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish_preview:
+        description: 'Publish the production-connected Android prerelease (owner approval required)'
+        type: boolean
+        required: true
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: mobile-preview-${{ github.ref }}
@@ -39,6 +45,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install dependencies
         run: npm ci
@@ -59,12 +67,15 @@ jobs:
           unzip -Z1 android/app/build/outputs/apk/release/app-release.apk \
             | grep -Fxq 'assets/index.android.bundle'
 
+      # This public repository must not retain a production-connected APK for routine CI.
       - name: Prepare release files
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.publish_preview == true
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk Invite-1.0.0-preview.4.apk
           sha256sum Invite-1.0.0-preview.4.apk > Invite-1.0.0-preview.4.apk.sha256
 
       - name: Upload workflow artifact
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.publish_preview == true
         uses: actions/upload-artifact@v4
         with:
           name: invite-android-preview-4
@@ -74,9 +85,24 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  publish-prerelease:
+    name: Publish owner-approved Android prerelease
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.publish_preview == true
+    needs: android-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download approved release files
+        uses: actions/download-artifact@v4
+        with:
+          name: invite-android-preview-4
+      - name: Verify APK checksum
+        run: sha256sum --check Invite-1.0.0-preview.4.apk.sha256
       - name: Publish Android prerelease
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: v1.0.0-preview.4
         run: |
